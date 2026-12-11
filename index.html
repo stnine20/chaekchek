@@ -760,17 +760,68 @@ function renderTable(R){
     return `<tr class="${w===0?"sun":w===6?"sat":""}"><td>${esc(r.date.replace(/-/g,"."))}</td><td>${WD[w]}</td><td>${esc(b.title||bookName(b))}${b.vol?" ("+esc(b.vol)+"권)":""}</td><td>${esc(b.series||"")}</td><td>${esc(pubOf(b))}</td><td>${rl?esc(rl.l):""}</td><td>${esc(r.memo||"")}</td></tr>`;}).join(""):`<tr><td colspan="7" class="empty">아직 기록이 없어요</td></tr>`;
   $("tblMore").hidden=L.length<=tblN;$("tblMore").textContent=`더 보기 (${Math.min(tblN,L.length)}/${L.length})`;
 }
-function loadXLSX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>res(window.XLSX);sc.onerror=rej;document.head.appendChild(sc);});}
+function loadXJS(){return new Promise((res,rej)=>{if(window.ExcelJS)return res(window.ExcelJS);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";sc.onload=()=>window.ExcelJS?res(window.ExcelJS):rej();sc.onerror=rej;document.head.appendChild(sc);});}
+function xChart(title,labels,vals,color,horiz){
+  const W=720,H=horiz?Math.max(220,70+labels.length*34):340,c=document.createElement("canvas");c.width=W*2;c.height=H*2;const g=c.getContext("2d");g.scale(2,2);
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#2B2D38";g.font="bold 18px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif";g.textBaseline="middle";g.fillText(title,20,26);
+  const mx=Math.max(1,...vals);g.font="13px 'Malgun Gothic','Apple SD Gothic Neo',sans-serif";
+  if(horiz){const L=190,R=W-60,bh=22;labels.forEach((l,i)=>{const y=60+i*34;g.fillStyle="#555B6B";g.textAlign="right";let t=String(l);while(g.measureText(t).width>L-30&&t.length>2)t=t.slice(0,-2)+"…";g.fillText(t,L-10,y+bh/2);
+      g.fillStyle="#F1F2F6";g.fillRect(L,y,R-L,bh);g.fillStyle=Array.isArray(color)?color[i%color.length]:color;g.fillRect(L,y,Math.max(2,(R-L)*vals[i]/mx),bh);g.fillStyle="#2B2D38";g.textAlign="left";g.fillText(String(vals[i]),L+Math.max(2,(R-L)*vals[i]/mx)+6,y+bh/2);});}
+  else{const B=H-44,T=56,L=40,R=W-20,n=labels.length,sw=(R-L)/n,bw=Math.min(46,sw*.62);g.strokeStyle="#E3E5EC";g.lineWidth=1;for(let k=0;k<=4;k++){const y=B-(B-T)*k/4;g.beginPath();g.moveTo(L,y);g.lineTo(R,y);g.stroke();g.fillStyle="#9AA0AE";g.textAlign="right";g.fillText(String(Math.round(mx*k/4)),L-6,y);}
+    labels.forEach((l,i)=>{const x=L+sw*i+(sw-bw)/2,h=(B-T)*vals[i]/mx;g.fillStyle=Array.isArray(color)?color[i%color.length]:color;g.fillRect(x,B-h,bw,h);g.fillStyle="#2B2D38";g.textAlign="center";if(vals[i])g.fillText(String(vals[i]),x+bw/2,B-h-10);g.fillStyle="#555B6B";g.fillText(String(l),x+bw/2,B+16);});}
+  return {url:c.toDataURL("image/png"),w:W,h:H};
+}
 async function downloadXls(){
   const R=kidReads(),L=tblRows(R).slice().reverse();const k=S.kids.find(x=>x.id===cur);const kn=Object.fromEntries(S.kids.map(x=>[x.id,x.name]));
   if(!L.length){toast("받을 기록이 없어요");return;}
   const head=["날짜","요일","아이","책 이름","권","전집","출판사","분야","반응","메모"];
   const rows=L.map(r=>{const b=S.books[r.book]||{};const rl=REACT.find(x=>x.k===r.react);return [r.date,WD[wdOf(r.date)],kn[r.kid]||"",b.title||bookName(b),b.vol||"",b.series||"",pubOf(b),b.cat||catOf(b.series)||"",rl?rl.l:"",r.memo||""];});
-  const name=`책첵-${k?k.name:"기록"}-${tblM||"전체"}.`;
+  const name=`책첵-${k?k.name:"기록"}-${tblM||"전체"}.`;const period=tblM?`${+tblM.slice(0,4)}년 ${+tblM.slice(5)}월`:"전체 기간";
   const save=(blob,fn)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);};
-  try{const X=await loadXLSX();const ws=X.utils.aoa_to_sheet([head,...rows]);ws["!cols"]=[12,5,8,24,5,20,14,10,12,30].map(w=>({wch:w}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"읽은 책");
-    const out=X.write(wb,{bookType:"xlsx",type:"array"});save(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name+"xlsx");toast("엑셀 파일을 받았어요");}
-  catch(e){const csv="\ufeff"+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");save(new Blob([csv],{type:"text/csv"}),name+"csv");toast("엑셀에서 열 수 있는 파일로 받았어요");}
+  toast("엑셀 파일을 만드는 중…");
+  try{
+    const X=await loadXJS();const wb=new X.Workbook();wb.creator="책첵";
+    const HF={type:"pattern",pattern:"solid",fgColor:{argb:"FFFF6B4A"}},thin={style:"thin",color:{argb:"FFE3E5EC"}},BD={top:thin,left:thin,bottom:thin,right:thin};
+    const table=(ws,r0,c0,title,hd,data)=>{let r=r0;if(title){const t=ws.getCell(r,c0);t.value=title;t.font={bold:true,size:13,color:{argb:"FF2B2D38"}};r++;}
+      hd.forEach((h,i)=>{const c=ws.getCell(r,c0+i);c.value=h;c.fill=HF;c.font={bold:true,color:{argb:"FFFFFFFF"}};c.alignment={horizontal:"center",vertical:"middle"};c.border=BD;});r++;
+      data.forEach((d,j)=>{d.forEach((v,i)=>{const c=ws.getCell(r,c0+i);c.value=v;c.border=BD;c.alignment={horizontal:typeof v==="number"?"right":"left",vertical:"middle",wrapText:false};if(j%2)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF6F2"}};});r++;});return r+1;};
+    const pic=(ws,ch,col,row)=>{const id=wb.addImage({base64:ch.url,extension:"png"});ws.addImage(id,{tl:{col,row},ext:{width:ch.w*.78,height:ch.h*.78}});};
+    // 계산
+    const F=firsts(R),cnt=countBy(L),ids=Object.keys(cnt),re=L.filter(r=>F[r.book]!==r.id).length,days=new Set(L.map(r=>r.date)).size;
+    const tally=(fn)=>{const m={};L.forEach(r=>{const v=fn(r,S.books[r.book]||{})||"모름";m[v]=(m[v]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+    const pct=n=>Math.round(n/L.length*1000)/10+"%";
+    const cats=tally((r,b)=>b.cat||catOf(b.series)),pubs=tally((r,b)=>pubOf(b)),sers=tally((r,b)=>b.series||"전집 아님");
+    const wd=WD.map((w,i)=>[w,L.filter(r=>wdOf(r.date)===i).length]);
+    const mm={};R.forEach(r=>{const m=r.date.slice(0,7);mm[m]=mm[m]||{n:0,re:0,d:new Set(),b:new Set()};mm[m].n++;if(F[r.book]!==r.id)mm[m].re++;mm[m].d.add(r.date);mm[m].b.add(r.book);});
+    const months=Object.keys(mm).sort().slice(-12);
+    const top=ids.sort((a,b)=>cnt[b]-cnt[a]).slice(0,20).map((id,i)=>{const b=S.books[id]||{};return [i+1,b.title||bookName(b),b.vol||"",b.series||"",pubOf(b),cnt[id]];});
+    const rx=REACT.map(x=>[x.l,L.filter(r=>r.react===x.k).length]);const rxT=rx.reduce((a,b)=>a+b[1],0);
+    const PAL=["#FF6B4A","#4FB3FF","#2DBE8B","#A784F5","#FF9F2E","#FF8FB8","#8A94A6","#F2C94C"];
+    // 1. 리포트
+    const w1=wb.addWorksheet("리포트",{views:[{showGridLines:false}]});w1.columns=[{width:3},{width:18},{width:14},{width:14},{width:14},{width:14},{width:3},{width:12},{width:12}];
+    w1.getCell("B1").value=`책첵 독서 리포트 · ${k?k.name:""} · ${period}`;w1.getCell("B1").font={bold:true,size:16,color:{argb:"FFFF6B4A"}};w1.getRow(1).height=28;
+    let r=table(w1,3,2,"한눈에 보기",["항목","값"],[["읽은 횟수",L.length],["읽은 책 종류",ids.length],["다독(다시 읽은 횟수)",re],["다독 비율",pct(re)],["책 읽은 날",days],["읽은 날 하루 평균",Math.round(L.length/Math.max(1,days)*10)/10],["가장 많이 읽은 분야",cats[0]?cats[0][0]:""],["가장 많이 읽은 책",top[0]?top[0][1]:""]]);
+    const rM=r;r=table(w1,r,2,"월별 독서량 (최근 12개월)",["월","읽은 횟수","책 종류","다독","읽은 날"],months.map(m=>[`${+m.slice(0,4)}년 ${+m.slice(5)}월`,mm[m].n,mm[m].b.size,mm[m].re,mm[m].d.size]));
+    pic(w1,xChart("월별 읽은 횟수",months.map(m=>(+m.slice(5))+"월"),months.map(m=>mm[m].n),"#FF6B4A"),7,rM-1);
+    const rW=Math.max(r,rM+16);r=table(w1,rW,2,"요일별 독서량",["요일","읽은 횟수","비율"],wd.map(x=>[x[0]+"요일",x[1],pct(x[1])]));
+    pic(w1,xChart("요일별 읽은 횟수",WD,wd.map(x=>x[1]),"#4FB3FF"),7,rW-1);
+    // 2. 분야·출판사
+    const w2=wb.addWorksheet("분야·출판사",{views:[{showGridLines:false}]});w2.columns=[{width:3},{width:24},{width:12},{width:10},{width:3},{width:12}];
+    w2.getCell("B1").value=`분야·출판사·전집 · ${period}`;w2.getCell("B1").font={bold:true,size:16,color:{argb:"FFFF6B4A"}};
+    let q=table(w2,3,2,"분야별",["분야","읽은 횟수","비율"],cats.map(x=>[x[0],x[1],pct(x[1])]));pic(w2,xChart("분야별 읽은 횟수",cats.slice(0,10).map(x=>x[0]),cats.slice(0,10).map(x=>x[1]),PAL,true),5,2);
+    const qP=Math.max(q,3+Math.ceil((70+Math.min(10,cats.length)*34)*.78/20)+2);q=table(w2,qP,2,"출판사별",["출판사","읽은 횟수","비율"],pubs.map(x=>[x[0],x[1],pct(x[1])]));pic(w2,xChart("출판사별 읽은 횟수",pubs.slice(0,10).map(x=>x[0]),pubs.slice(0,10).map(x=>x[1]),PAL,true),5,qP-1);
+    const qS=Math.max(q,qP+Math.ceil((70+Math.min(10,pubs.length)*34)*.78/20)+2);table(w2,qS,2,"전집별",["전집","읽은 횟수","비율"],sers.map(x=>[x[0],x[1],pct(x[1])]));
+    // 3. 많이 읽은 책·반응
+    const w3=wb.addWorksheet("많이 읽은 책",{views:[{showGridLines:false}]});w3.columns=[{width:3},{width:6},{width:30},{width:6},{width:22},{width:14},{width:10},{width:3},{width:12}];
+    w3.getCell("B1").value=`많이 읽은 책 · ${period}`;w3.getCell("B1").font={bold:true,size:16,color:{argb:"FFFF6B4A"}};
+    let z=table(w3,3,2,"많이 읽은 책 20",["순위","책 이름","권","전집","출판사","읽은 횟수"],top);
+    pic(w3,xChart("많이 읽은 책 10",top.slice(0,10).map(x=>x[1]),top.slice(0,10).map(x=>x[5]),"#2DBE8B",true),8,2);
+    if(rxT){table(w3,z,3,"읽고 난 반응",["반응","횟수","비율"],rx.map(x=>[x[0],x[1],Math.round(x[1]/rxT*1000)/10+"%"]));pic(w3,xChart("읽고 난 반응",rx.map(x=>x[0]),rx.map(x=>x[1]),REACT.map(x=>x.c)),8,Math.max(z-1,22));}
+    // 4. 읽은 책
+    const w4=wb.addWorksheet("읽은 책",{views:[{state:"frozen",ySplit:1}]});w4.columns=[12,6,8,28,5,22,14,12,12,34].map(w=>({width:w}));
+    table(w4,1,1,"",head,rows);w4.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
+    const out=await wb.xlsx.writeBuffer();save(new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name+"xlsx");toast("엑셀 파일을 받았어요 (표·그래프 포함)");}
+  catch(e){console.log("xls",e);const csv="﻿"+[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");save(new Blob([csv],{type:"text/csv"}),name+"csv");toast("엑셀에서 열 수 있는 파일로 받았어요");}
 }
 function renderSeriesList(){$("seriesList").innerHTML=[...new Set(CAT.map(c=>c.name))].slice(0,3000).map(n=>`<option value="${esc(n)}">`).join("");}
 
