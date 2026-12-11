@@ -97,7 +97,7 @@ button{cursor:pointer}
 <div class="wrap">
 
 <style>
-.top{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding-top:6px}
+.top{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding-top:6px}
 .topr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;align-self:start}
 .topr span{font-size:.8rem;color:var(--soft);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topr .btn{min-height:34px;padding:4px 12px;font-size:.85rem}
@@ -129,7 +129,6 @@ button{cursor:pointer}
     <h1>책첵</h1>
     <p>읽은 책을 체크하고 기록해요</p>
   </div>
-  <div class="topr"><span id="topUser"></span><button class="btn sm" id="topOut" hidden>로그아웃</button></div>
 </header>
 <div class="kids" id="kids"></div>
 <div data-v="home" class="goal" id="goal"></div>
@@ -307,6 +306,11 @@ button{cursor:pointer}
 .sync{font-size:.85rem;color:var(--soft);margin-top:8px}
 .fam{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;background:var(--chip);border-radius:16px;padding:10px 12px}
 .fam span{font-family:Jua,sans-serif}
+.me{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:10px 0 0}
+.me dt{color:var(--soft);font-size:.9rem}
+.me dd{margin:0;overflow-wrap:anywhere}
+.mebtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#admCard[hidden]{display:none!important}
 .adm{display:flex;flex-direction:column;gap:8px}
 .adm .mu{border:2px solid var(--line);border-radius:16px;padding:10px 12px}
 .adm .mu b{font-family:Jua,sans-serif;font-weight:400;font-size:1.02rem}
@@ -341,17 +345,22 @@ button{cursor:pointer}
 </section>
 
 <section data-v="admin" class="card">
+  <div class="mhead"><h2>내 정보</h2></div>
+  <dl class="me"><dt>닉네임</dt><dd id="meName">-</dd><dt>아이디</dt><dd id="meId">-</dd><dt>이메일</dt><dd id="meEmail">-</dd></dl>
+  <div class="mebtn"><button class="btn sm" id="pwOpen">비밀번호 바꾸기</button><button class="btn sm" id="logoutBtn">로그아웃</button></div>
+</section>
+
+<section data-v="admin" class="card" id="admCard" hidden>
   <div class="mhead"><h2>회원 관리</h2><button class="btn sm" id="admRe">새로고침</button></div>
   <p class="hint" id="admInfo" style="margin:6px 0 10px"></p>
   <div id="admList" class="adm"></div>
 </section>
 
 <section data-v="list" class="card bkup">
-  <details id="bkDet"><summary class="jua">로그인 · 기록 지키기</summary>
-  <div class="fam"><span>로그인</span><code id="userName">로그인 안 함</code><button class="btn sm" id="loginOpen">로그인</button><button class="btn sm" id="pwOpen" hidden>비밀번호 바꾸기</button><button class="btn sm" id="logoutBtn" hidden>로그아웃</button><button class="btn sm main" id="admOpen" hidden>회원 관리</button></div>
+  <details id="bkDet"><summary class="jua">기록 지키기 (백업)</summary>
   <p class="sync">기록은 구글 드라이브의 책첵 폴더에 저장돼요. 어느 기기에서든 같은 아이디로 로그인하면 그대로 나와요. 저장 상태: <b id="sync">확인 중…</b></p>
   <div class="fam" hidden><span>우리 집 코드</span><code id="famCode"></code><button class="btn sm" id="famCopy">복사</button></div>
-  <p class="hint">가족 폰에서도 같은 아이디와 비밀번호로 로그인하면 같이 쓸 수 있어요.</p>
+  
   <button class="btn sm" id="famUse" style="margin-top:8px" hidden>다른 기기 코드 넣기</button>
   <div class="bkg">
     <button class="btn" id="bkSave">백업 파일 저장</button>
@@ -456,7 +465,7 @@ details[open] summary::after{content:"접기 ▴"}
   <button data-tab="report"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>리포트</button>
   <button data-tab="shelf"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zm6 0h4v16h-4zm6.5 1 3.8 1 -3.7 14.4-3.8-1z"/></svg>책장</button>
   <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.5h16v3H4zm0 5.5h16v3H4z"/></svg>기록표</button>
-  <button data-tab="admin" id="tabAdm" hidden><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>회원</button>
+  <button data-tab="admin" id="tabAdm" hidden><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>내 정보</button>
 </nav>
 
 <dialog id="recDlg"><form class="dl" id="recForm" method="dialog">
@@ -1045,7 +1054,7 @@ $("anaFil").addEventListener("change",e=>{if(e.target.id==="anaYS")anaY=e.target
 $("tblFil").addEventListener("change",e=>{const y=$("tblYS").value,m=$("tblMS").value;if(e.target.id!=="tblYS"&&e.target.id!=="tblMS")return;tblM=y?(m?y+"-"+m:y):"";tblN=10;renderTable(kidReads());});
 $("tblMore").onclick=()=>{tblN+=10;renderTable(kidReads());};
 $("xlsBtn").onclick=downloadXls;
-function showTab(t){if(!["home","report","shelf","list","admin"].includes(t))t="home";if(t==="admin"&&document.body.dataset.role!=="admin")t="home";if(t==="admin")setTimeout(()=>{try{drawAdm();}catch(e){}},0);document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(t==="report")setTimeout(()=>{try{stAuto();}catch(e){}},0);}
+function showTab(t){if(!["home","report","shelf","list","admin"].includes(t))t="home";if(t==="admin"&&document.body.dataset.role==="admin")setTimeout(()=>{try{drawAdm();}catch(e){}},0);document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(t==="report")setTimeout(()=>{try{stAuto();}catch(e){}},0);}
 $("tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;showTab(b.dataset.tab);history.replaceState(null,"","#"+b.dataset.tab);window.scrollTo(0,0);});
 showTab(location.hash.slice(1));
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
@@ -1183,8 +1192,8 @@ const EMSG={bad_id:"아이디는 영문·숫자로 4자 이상 적어 주세요"
 const emsg=e=>EMSG[e&&e.code]||"잘 안 됐어요. 잠시 후 다시 해 주세요";
 const acc=(action,body)=>api(action,Object.assign({id:user,token:tok},body||{}),"auth0000000000000000");
 if(API&&!user)document.getElementById("auth").hidden=false;
-function setUser(j){lsS("chaekchek-name",j.name||"");user=j.id;tok=j.token;role=j.role;lsS(UKEY,user);lsS(TKEY,tok);lsS(RKEY,role);}
-function drawUser(){$("topUser").textContent=user?(lsG("chaekchek-name")||user)+" 님":"";$("topOut").hidden=!user;document.body.dataset.role=user?role:"";$("userName").textContent=user?user+(role==="admin"?" (관리자)":""):"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;$("pwOpen").hidden=!user;$("admOpen").hidden=!(user&&role==="admin");$("tabAdm").hidden=!(user&&role==="admin");}
+function setUser(j){lsS("chaekchek-name",j.name||"");if(j.email!==undefined)lsS("chaekchek-email",j.email||"");user=j.id;tok=j.token;role=j.role;lsS(UKEY,user);lsS(TKEY,tok);lsS(RKEY,role);}
+function drawUser(){$("meName").textContent=lsG("chaekchek-name")||"-";$("meId").textContent=user+(role==="admin"?" (관리자)":"");$("meEmail").textContent=lsG("chaekchek-email")||"-";$("admCard").hidden=!(user&&role==="admin");document.body.dataset.role=user?role:"";$("tabAdm").hidden=!user;}
 const AUV={in:"auIn",up:"auUp",fid:"auFid",fpw:"auFpw"};
 function showAuth(v){Object.entries(AUV).forEach(([k,id])=>{$(id).hidden=k!==v;});["inErr","upErr","fidErr","fpwErr"].forEach(i=>$(i).hidden=true);
   $("auSub").hidden=v!=="in";$("upHint").textContent=hasData(S)?"지금 이 기기에 있는 기록이 새 아이디에 그대로 담겨요.":"";$("auth").hidden=false;window.scrollTo(0,0);}
@@ -1199,7 +1208,7 @@ $("auIn").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("inEr
   $("inErr").hidden=true;busy($("inGo"),async()=>{try{
     const j=await api("login",{id,pw},AUTHK);
     if(fam!==j.key){S=EMPTY();saveLocal();}
-    fam=j.key;lsS(FKEY,fam);setUser(j);online=false;await syncLoad();render();drawUser();closeAuth();toast((j.name||id)+" 님, 어서 와요!");
+    fam=j.key;lsS(FKEY,fam);setUser(j);online=false;await syncLoad();render();drawUser();closeAuth();acc("me").then(m=>{lsS("chaekchek-email",m.email||"");drawUser();},()=>{});toast((j.name||id)+" 님, 어서 와요!");
     if(j.mustChange)openPw(pw,"임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.");
   }catch(x){err(emsg(x));}});});
 $("auUp").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("upErr").textContent=m;$("upErr").hidden=false;};
@@ -1209,7 +1218,7 @@ $("auUp").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("upEr
   $("upErr").hidden=true;busy($("upGo"),async()=>{try{
     if(!online)await syncLoad();
     const j=await api("signup",{id,pw,name,email,claim:hasData(S)?fam:""},AUTHK);
-    const moved=j.key!==fam;fam=j.key;lsS(FKEY,fam);setUser(j);
+    const moved=j.key!==fam;fam=j.key;lsS(FKEY,fam);setUser(Object.assign(j,{email}));
     if(moved&&hasData(S)){try{await api("save",{data:S});}catch(x){}}
     online=true;setSync("구글 드라이브에 저장됨");drawUser();closeAuth();toast(j.role==="admin"?"가입 완료! 첫 회원이라 관리자가 됐어요":"가입 완료! 환영해요");
   }catch(x){err(emsg(x));}});});
@@ -1219,11 +1228,9 @@ $("auFid").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("fid
 $("auFpw").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("fpwErr").textContent=m;$("fpwErr").hidden=false;};
   const id=$("fpwId").value.trim().toLowerCase(),email=$("fpwEmail").value.trim();if(!id||!okEmail(email)){err("아이디와 이메일을 적어 주세요");return;}
   $("fpwErr").hidden=true;busy($("fpwGo"),async()=>{try{await api("forgot",{id,email},AUTHK);showAuth("in");$("lgId").value=id;toast("임시 비밀번호를 메일로 보냈어요 (스팸함도 확인해 보세요)");}catch(x){err(emsg(x));}});});
-$("loginOpen").onclick=openLogin;
-$("topOut").onclick=()=>$("logoutBtn").click();
 $("logoutBtn").onclick=async()=>{if(!await ask("로그아웃할까요?","다시 로그인하면 기록이 그대로 나와요."))return;
   try{if(online)await api("save",{data:S});}catch(e){toast("저장이 안 돼서 로그아웃을 멈췄어요. 인터넷을 확인해 주세요");return;}
-  [UKEY,TKEY,RKEY,FKEY,KEY,"chaekchek-name"].forEach(k=>lsS(k,""));location.reload();};
+  [UKEY,TKEY,RKEY,FKEY,KEY,"chaekchek-name","chaekchek-email"].forEach(k=>lsS(k,""));location.reload();};
 function openPw(old,hint){$("pwOld").value=old||"";$("pwNew").value="";$("pwNew2").value="";$("pwErr").hidden=true;$("pwHint").textContent=hint||"";$("pwDlg").showModal();}
 $("pwOpen").onclick=()=>openPw("","");
 $("pwCancel").onclick=()=>$("pwDlg").close();
@@ -1240,7 +1247,6 @@ async function drawAdm(){const el=$("admList");el.innerHTML=`<p class="hint">불
     <small>닉네임 ${esc(u.name||"-")} · ${esc(u.email||"이메일 없음")}</small><small>가입 ${dOf(u.created)} · 최근 접속 ${dOf(u.last)}</small>
     ${admTemp[u.id]?`<div class="tp">임시 비밀번호: <code>${esc(admTemp[u.id])}</code><br><small>이 회원에게 알려 주세요. 로그인하면 새 비밀번호로 바꾸게 돼요.</small></div>`:""}
     <div class="ro"><button class="btn sm" data-at="${esc(u.id)}">임시 비밀번호 발급</button>${u.id===user?"":`<button class="btn sm" data-ab="${esc(u.id)}" data-bl="${u.blocked?"0":"1"}">${u.blocked?"이용 다시 열기":"이용 멈추기"}</button><button class="btn sm del" data-ad="${esc(u.id)}">회원 삭제</button>`}</div></div>`).join("");}
-$("admOpen").onclick=()=>{showTab("admin");history.replaceState(null,"","#admin");window.scrollTo(0,0);};
 $("admRe").onclick=()=>drawAdm();
 $("admList").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
   try{
@@ -1253,7 +1259,7 @@ $("admList").addEventListener("click",async e=>{const t=e.target.closest("button
 });
 drawUser();if(location.hash==="#admin")showTab("admin");
 syncLoad().then(async()=>{if(!API)return;if(!user){openLogin();return;}
-  try{const j=await acc("me");lsS("chaekchek-name",j.name||"");if(j.role!==role){role=j.role;lsS(RKEY,role);}drawUser();}catch(x){if(x&&(x.code==="need_login"||x.code==="blocked")){[UKEY,TKEY,RKEY].forEach(k=>lsS(k,""));user="";tok="";role="";drawUser();toast(emsg(x));openLogin();}}});
+  try{const j=await acc("me");lsS("chaekchek-name",j.name||"");lsS("chaekchek-email",j.email||"");if(j.role!==role){role=j.role;lsS(RKEY,role);}drawUser();}catch(x){if(x&&(x.code==="need_login"||x.code==="blocked")){[UKEY,TKEY,RKEY].forEach(k=>lsS(k,""));user="";tok="";role="";drawUser();toast(emsg(x));openLogin();}}});
 }
 </script>
 <script>(function(){function f(){var d=new Date();var y=document.getElementById("kYear"),m=document.getElementById("kMonth");if(y)y.textContent=d.getFullYear()+"년";if(m)m.textContent=(d.getMonth()+1)+"월";}f();setInterval(f,3600000);})();</script>
