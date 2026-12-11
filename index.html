@@ -293,9 +293,11 @@ dialog::backdrop{background:rgba(40,25,10,.5)}
 .cands{display:flex;flex-wrap:wrap;gap:6px}
 .cand{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;min-height:38px;font-size:.88rem;text-align:left}
 .cand[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}
-.reacts{display:flex;flex-wrap:wrap;gap:6px}
-.rc{display:flex;align-items:center;gap:4px;border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 10px 3px 3px;min-height:40px;font-size:.88rem}
+.reacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.rlab{margin:0 0 -4px;font:inherit;font-size:.88rem;color:var(--soft)}
+.rc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:6px 0;min-height:40px;font-size:.7rem;white-space:nowrap;letter-spacing:-.04em;min-width:0}
 .rc svg{width:30px;height:30px}
+@media(min-width:560px){.rc{flex-direction:row;gap:3px;font-size:.8rem;padding:4px 2px}.rc svg{width:22px;height:22px}}
 .rc[aria-pressed=true]{border-color:var(--coral);background:var(--chip)}
 .wait{display:flex;align-items:center;gap:10px;font-family:Jua,sans-serif;font-size:1.1rem}
 .spin{width:26px;height:26px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--coral);animation:sp 1s linear infinite}
@@ -398,7 +400,7 @@ details[open] summary::after{content:"접기 ▴"}
     <label>누가 읽었나요<select id="rdKid"></select></label>
     <label>읽은 날<input type="date" id="rdDate"></label>
   </div>
-  <p class="hint" style="margin:8px 0 4px;font-family:Jua,sans-serif;color:var(--ink);font-size:.95rem">반응</p><div class="reacts" id="rdReact"></div>
+  <p class="rlab">반응</p><div class="reacts" id="rdReact"></div>
   <label>한 줄 메모<input id="rdMemo" maxlength="80"></label>
   <div class="btns">
     <button type="button" class="btn sm del" id="rdDel">이 기록 지우기</button>
@@ -796,7 +798,7 @@ function drawFound(){
     <div class="row2"><label>책 제목<input data-f="title" value="${esc(f.title)}" placeholder="예: 수박 수영장"></label><label>권 번호<input data-f="vol" value="${esc(f.vol)}" inputmode="numeric" placeholder="모르면 비워요"></label></div>
     <label>전집 이름<input data-f="series" list="seriesList" value="${esc(f.series)}" placeholder="전집이 아니면 비워요"></label>
     ${f.cands.length?`<div class="cands">${f.cands.map(c=>`<button type="button" class="cand" data-cand="${esc(c.name)}" data-pub="${esc(c.pub)}" aria-pressed="${c.name===f.series}">${esc(c.pub)} · ${esc(c.name)}</button>`).join("")}</div>`:""}
-    <p class="hint" style="margin:8px 0 4px;font-family:Jua,sans-serif;color:var(--ink);font-size:.95rem">반응</p><div class="reacts">${REACT.map(r=>`<button type="button" class="rc" data-react="${r.k}" aria-pressed="${f.react===r.k}">${face(r)}${r.l}</button>`).join("")}</div>
+    <p class="rlab">반응</p><div class="reacts">${REACT.map(r=>`<button type="button" class="rc" data-react="${r.k}" aria-pressed="${f.react===r.k}">${face(r)}${r.l}</button>`).join("")}</div>
     <label>한 줄 메모 (안 써도 돼요)<input data-f="memo" value="${esc(f.memo)}" maxlength="80" placeholder="예: 수박 씨 뱉는 장면에서 깔깔"></label>
   </div>`).join("");
 }
