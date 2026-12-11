@@ -398,7 +398,7 @@ details[open] summary::after{content:"접기 ▴"}
     <label>누가 읽었나요<select id="rdKid"></select></label>
     <label>읽은 날<input type="date" id="rdDate"></label>
   </div>
-  <div class="reacts" id="rdReact"></div>
+  <p class="hint" style="margin:8px 0 4px;font-family:Jua,sans-serif;color:var(--ink);font-size:.95rem">반응</p><div class="reacts" id="rdReact"></div>
   <label>한 줄 메모<input id="rdMemo" maxlength="80"></label>
   <div class="btns">
     <button type="button" class="btn sm del" id="rdDel">이 기록 지우기</button>
@@ -449,10 +449,11 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const COLORS=["#FF6B4A","#3D9BFF","#22B58A","#FF9F2E","#FF6FA5","#8F6BF2"];
 const colorOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length];};
 const REACT=[
-  {k:"love",l:"엄청 좋아해요",c:"#FF8FB8",m:"M10 21 Q16 27 22 21"},
-  {k:"again",l:"또 읽어 달래요",c:"#FF9F2E",m:"M10 20 Q16 25 22 20"},
-  {k:"ok",l:"그냥 그래요",c:"#4FB3FF",m:"M11 22 L21 22"},
-  {k:"meh",l:"별로였어요",c:"#A784F5",m:"M10 24 Q16 19 22 24"}
+  {k:"love",l:"아주 좋아함",c:"#FF8FB8",m:"M10 21 Q16 27 22 21"},
+  {k:"again",l:"좋아함",c:"#FF9F2E",m:"M10 20 Q16 25 22 20"},
+  {k:"ok",l:"보통",c:"#4FB3FF",m:"M11 22 L21 22"},
+  {k:"meh",l:"싫어함",c:"#A784F5",m:"M10 24 Q16 19 22 24"},
+  {k:"hate",l:"아주 싫어함",c:"#8A94A6",m:"M10 25 Q16 17 22 25"}
 ];
 const face=r=>`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="${r.c}"/><circle cx="11" cy="13" r="2.2" fill="#3B2A1A"/><circle cx="21" cy="13" r="2.2" fill="#3B2A1A"/><path d="${r.m}" stroke="#3B2A1A" stroke-width="2.2" fill="none" stroke-linecap="round"/>${r.k==="love"?'<circle cx="8" cy="19" r="2.4" fill="#fff" opacity=".5"/><circle cx="24" cy="19" r="2.4" fill="#fff" opacity=".5"/>':""}</svg>`;
 
@@ -674,7 +675,7 @@ function renderReport(R){
     ["연속 독서",`${best}일 연속`],
     (()=>{const g=goalOf(cur,ym);if(!g.t&&!g.n)return null;const parts=[];if(g.t)parts.push(esc(g.t));if(g.n)parts.push(MR.length>=g.n?`<span class="up">${g.n}번 달성!</span>`:`${g.n}번 중 ${MR.length}번 (${Math.round(MR.length/g.n*100)}%)`);return ["이달 목표",parts.join(" · ")];})(),
     fav?["즐겨찾기 책",`${fav}권 읽었어요`]:null,
-    love?["엄청 좋아한 순간",`${love}번`]:null
+    love?["아주 좋아한 순간",`${love}번`]:null
   ].filter(Boolean);
   $("report").innerHTML=`<div class="rp"><div><b style="color:var(--coral)">${MR.length}</b><span>읽은 횟수</span></div><div><b style="color:var(--sky)">${books.size}</b><span>읽은 책</span></div><div><b style="color:var(--mint)">${days.length}일</b><span>책 읽은 날</span></div><div><b style="color:var(--grape)">${neu}</b><span>새로 만난 책</span></div><div><b style="color:var(--pink)">${re}</b><span>다독</span></div><div><b style="color:var(--sun)">${(MR.length/days.length).toFixed(1)}</b><span>하루 평균</span></div></div><ul class="rl">${rows.map(([a,b])=>`<li><em>${a}</em><span>${b}</span></li>`).join("")}</ul>`;
   reportText=`[${name} ${Y}년 ${M+1}월 독서 리포트]\n읽은 횟수 ${MR.length}번 · 읽은 책 ${books.size}권 · 책 읽은 날 ${days.length}일\n새로 만난 책 ${neu}권 · 다독 ${re}번 · 하루 평균 ${(MR.length/days.length).toFixed(1)}권 · ${best}일 연속\n`
@@ -795,7 +796,7 @@ function drawFound(){
     <div class="row2"><label>책 제목<input data-f="title" value="${esc(f.title)}" placeholder="예: 수박 수영장"></label><label>권 번호<input data-f="vol" value="${esc(f.vol)}" inputmode="numeric" placeholder="모르면 비워요"></label></div>
     <label>전집 이름<input data-f="series" list="seriesList" value="${esc(f.series)}" placeholder="전집이 아니면 비워요"></label>
     ${f.cands.length?`<div class="cands">${f.cands.map(c=>`<button type="button" class="cand" data-cand="${esc(c.name)}" data-pub="${esc(c.pub)}" aria-pressed="${c.name===f.series}">${esc(c.pub)} · ${esc(c.name)}</button>`).join("")}</div>`:""}
-    <div class="reacts">${REACT.map(r=>`<button type="button" class="rc" data-react="${r.k}" aria-pressed="${f.react===r.k}">${face(r)}${r.l}</button>`).join("")}</div>
+    <p class="hint" style="margin:8px 0 4px;font-family:Jua,sans-serif;color:var(--ink);font-size:.95rem">반응</p><div class="reacts">${REACT.map(r=>`<button type="button" class="rc" data-react="${r.k}" aria-pressed="${f.react===r.k}">${face(r)}${r.l}</button>`).join("")}</div>
     <label>한 줄 메모 (안 써도 돼요)<input data-f="memo" value="${esc(f.memo)}" maxlength="80" placeholder="예: 수박 씨 뱉는 장면에서 깔깔"></label>
   </div>`).join("");
 }
