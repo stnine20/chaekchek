@@ -246,19 +246,26 @@ button{cursor:pointer}
 .sync{font-size:.85rem;color:var(--soft);margin-top:8px}
 .fam{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;background:var(--chip);border-radius:16px;padding:10px 12px}
 .fam span{font-family:Jua,sans-serif}
+.adm{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.adm .mu{border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.adm .mu b{font-family:Jua,sans-serif;font-weight:400;font-size:1.02rem}
+.adm .mu small{display:block;color:var(--soft);font-size:.8rem;overflow-wrap:anywhere}
+.adm .mu .ro{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adm .tp{background:var(--chip);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:.92rem}
+.adm .tp code{font-size:1.1rem;font-weight:700;letter-spacing:.06em;user-select:all}
 .fam code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.85rem;color:var(--soft)}
 </style>
 <section data-v="list" class="card tbl">
   <div class="mhead"><h2>기록표</h2><button class="btn sm" id="xlsBtn">엑셀 파일 받기</button></div>
   <div class="fil" id="tblFil"></div>
   <p class="hint" id="tblInfo"></p>
-  <div class="tscroll"><table class="rt"><thead><tr><th>날짜</th><th>요일</th><th>책 이름</th><th>전집</th><th>출판사</th><th>반응</th><th>메모</th></tr></thead><tbody id="tblBody"></tbody></table></div>
+  <div class="tscroll"><table class="rt"><thead><tr><th>날짜</th><th>책 이름</th><th>출판사</th><th>반응</th></tr></thead><tbody id="tblBody"></tbody></table></div>
   <button class="btn sm more" id="tblMore" hidden>더 보기</button>
 </section>
 
 <section data-v="list" class="card bkup">
   <details id="bkDet"><summary class="jua">로그인 · 기록 지키기</summary>
-  <div class="fam"><span>로그인</span><code id="userName">로그인 안 함</code><button class="btn sm" id="loginOpen">로그인</button><button class="btn sm" id="logoutBtn" hidden>로그아웃</button></div>
+  <div class="fam"><span>로그인</span><code id="userName">로그인 안 함</code><button class="btn sm" id="loginOpen">로그인</button><button class="btn sm" id="pwOpen" hidden>비밀번호 바꾸기</button><button class="btn sm" id="logoutBtn" hidden>로그아웃</button><button class="btn sm main" id="admOpen" hidden>회원 관리</button></div>
   <p class="sync">기록은 구글 드라이브의 책첵 폴더에 저장돼요. 어느 기기에서든 같은 아이디로 로그인하면 그대로 나와요. 저장 상태: <b id="sync">확인 중…</b></p>
   <div class="fam" hidden><span>우리 집 코드</span><code id="famCode"></code><button class="btn sm" id="famCopy">복사</button></div>
   <p class="hint">가족 폰에서도 같은 아이디와 비밀번호로 로그인하면 같이 쓸 수 있어요.</p>
@@ -318,12 +325,15 @@ body[data-tab=home] .nums[data-v=home]{display:grid}
 .tabbar svg{width:24px;height:24px;fill:currentColor}
 .tabbar button[aria-current=page]{color:#FF6FA5;background:#FFF0F5}
 @media(min-width:700px){.tabbar{width:100%;max-width:600px;box-sizing:border-box;margin:0;left:50%;right:auto;transform:translateX(-50%);border:2px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0}}
-.tscroll{overflow-x:auto;margin-top:8px;border:2px solid var(--line);border-radius:16px}
-.rt{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}
-.rt th{position:sticky;top:0;background:var(--chip);font-family:Jua,sans-serif;font-weight:400;text-align:left;padding:8px;white-space:nowrap}
-.rt td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
-.rt td:nth-child(1),.rt td:nth-child(2){white-space:nowrap}
-.rt tr.sun td:nth-child(2){color:var(--coral)}.rt tr.sat td:nth-child(2){color:var(--sky)}
+.tscroll{overflow:hidden;margin-top:8px;border:2px solid var(--line);border-radius:16px}
+.rt{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.86rem}
+.rt th:nth-child(1){width:58px}.rt th:nth-child(3){width:23%}.rt th:nth-child(4){width:19%}
+.rt td{overflow-wrap:anywhere;word-break:keep-all}
+.rt td small{display:block;color:var(--soft);font-size:.76rem;margin-top:2px}
+.rt th{background:var(--chip);font-family:Jua,sans-serif;font-weight:400;text-align:left;padding:8px 6px;white-space:nowrap}
+.rt td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rt td:nth-child(1){white-space:nowrap}
+.rt tr.sun .wd{color:var(--coral)}.rt tr.sat .wd{color:var(--sky)}
 details summary{cursor:pointer;font-size:1.15rem;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:40px}
 details summary::after{content:"펼치기 ▾";font-family:"Gowun Dodum",sans-serif;font-size:.85rem;color:var(--soft)}
 details[open] summary::after{content:"접기 ▴"}
@@ -420,14 +430,33 @@ details[open] summary::after{content:"접기 ▴"}
 
 <dialog id="loginDlg"><form class="dl" id="loginForm" method="dialog">
   <h2 id="loginTitle">로그인</h2>
-  <div class="fil" style="margin-top:0"><button type="button" data-lm="in" aria-pressed="true">로그인</button><button type="button" data-lm="up" aria-pressed="false">처음이에요 (아이디 만들기)</button></div>
+  <div class="fil" style="margin-top:0"><button type="button" data-lm="in" aria-pressed="true">로그인</button><button type="button" data-lm="up" aria-pressed="false">회원가입</button><button type="button" data-lm="fg" aria-pressed="false">비밀번호 찾기</button></div>
   <p class="hint" id="loginHint" style="margin:0"></p>
   <label>아이디<input id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영문·숫자 4자 이상"></label>
-  <label>비밀번호<input id="lgPw" type="password" autocomplete="current-password" placeholder="6자 이상"></label>
+  <label id="lgNameL" hidden>이름 (닉네임)<input id="lgName" maxlength="20" placeholder="예: 하람맘"></label>
+  <label id="lgEmailL" hidden>이메일<input id="lgEmail" type="email" autocomplete="email" autocapitalize="off" placeholder="비밀번호 찾을 때 써요"></label>
+  <label id="lgPwL">비밀번호<input id="lgPw" type="password" autocomplete="current-password" placeholder="6자 이상"></label>
   <label id="lgPw2L" hidden>비밀번호 한 번 더<input id="lgPw2" type="password" autocomplete="new-password"></label>
   <p class="hint" id="loginErr" style="margin:0;color:#E5484D" hidden></p>
   <div class="btns"><button type="button" class="btn sm" id="loginSkip">나중에</button><button type="submit" class="btn sm main" id="loginGo">로그인</button></div>
 </form></dialog>
+
+<dialog id="pwDlg"><form class="dl" id="pwForm" method="dialog">
+  <h2>비밀번호 바꾸기</h2>
+  <p class="hint" id="pwHint" style="margin:0"></p>
+  <label>지금 비밀번호 (임시 비밀번호)<input id="pwOld" type="password" autocomplete="current-password"></label>
+  <label>새 비밀번호<input id="pwNew" type="password" autocomplete="new-password" placeholder="6자 이상"></label>
+  <label>새 비밀번호 한 번 더<input id="pwNew2" type="password" autocomplete="new-password"></label>
+  <p class="hint" id="pwErr" style="margin:0;color:#E5484D" hidden></p>
+  <div class="btns"><button type="button" class="btn sm" id="pwCancel">취소</button><button type="submit" class="btn sm main" id="pwGo">바꾸기</button></div>
+</form></dialog>
+
+<dialog id="admDlg"><div class="dl">
+  <h2>회원 관리</h2>
+  <p class="hint" id="admInfo" style="margin:0"></p>
+  <div id="admList" class="adm"></div>
+  <div class="btns"><button type="button" class="btn sm" id="admClose">닫기</button></div>
+</div></dialog>
 
 <dialog id="famDlg"><form class="dl" id="famForm" method="dialog">
   <h2>다른 기기 코드 넣기</h2>
@@ -566,7 +595,7 @@ function catOf(series){if(!series)return "";const n=norm(series);const c=CAT.fin
 
 /* ---------- 상태 ---------- */
 {revive();const ys=clean();if(ys)saveLocal();}
-let cur=S.kids[0]?.id||null,month=new Date(),selDay=null,shelfN=20,shelfF="all",rMonth=new Date(),rqR="";
+let cur=S.kids[0]?.id||null,month=new Date(),selDay=null,shelfN=10,shelfF="all",rMonth=new Date(),rqR="";
 rMonth.setDate(1);
 month.setDate(1);
 const kidReads=()=>S.reads.filter(r=>!cur||r.kid===cur);
@@ -726,7 +755,7 @@ function renderSearch(R){
 /* ---------- 분석 ---------- */
 const WD=["일","월","화","수","목","금","토"];
 const wdOf=d=>new Date(d+"T00:00:00").getDay();
-let anaY=String(new Date().getFullYear()),anaM=String(new Date().getMonth()+1).padStart(2,"0"),tblM=new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0"),tblN=100;
+let anaY=String(new Date().getFullYear()),anaM=String(new Date().getMonth()+1).padStart(2,"0"),tblM=new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0"),tblN=10;
 function pubOf(b){return b?(b.pub||(b.series?(CAT.find(c=>c.name===b.series)||{}).pub:"")||""):"";}
 function renderAna(R){
   const t=today(),ym=t.slice(0,7),y=t.slice(0,4);
@@ -772,7 +801,7 @@ function renderTable(R){
   const L=tblRows(R);
   $("tblInfo").textContent=`${L.length}개 기록 · 책 ${new Set(L.map(r=>r.book)).size}권`;
   $("tblBody").innerHTML=L.length?L.slice(0,tblN).map(r=>{const b=S.books[r.book]||{};const w=wdOf(r.date);const rl=REACT.find(x=>x.k===r.react);
-    return `<tr class="${w===0?"sun":w===6?"sat":""}"><td>${esc(r.date.replace(/-/g,"."))}</td><td>${WD[w]}</td><td>${esc(b.title||bookName(b))}${b.vol?" ("+esc(b.vol)+"권)":""}</td><td>${esc(b.series||"")}</td><td>${esc(pubOf(b))}</td><td>${rl?esc(rl.l):""}</td><td>${esc(r.memo||"")}</td></tr>`;}).join(""):`<tr><td colspan="7" class="empty">아직 기록이 없어요</td></tr>`;
+    return `<tr class="${w===0?"sun":w===6?"sat":""}"><td>${+r.date.slice(5,7)}.${+r.date.slice(8)}<small class="wd">${r.date.slice(0,4)} · ${WD[w]}</small></td><td>${esc(b.title||bookName(b))}${b.vol?" ("+esc(b.vol)+"권)":""}${b.series||r.memo?`<small>${esc([b.series,r.memo].filter(Boolean).join(" · "))}</small>`:""}</td><td>${esc(pubOf(b))}</td><td>${rl?esc(rl.l):""}</td></tr>`;}).join(""):`<tr><td colspan="4" class="empty">아직 기록이 없어요</td></tr>`;
   $("tblMore").hidden=L.length<=tblN;$("tblMore").textContent=`더 보기 (${Math.min(tblN,L.length)}/${L.length})`;
 }
 function loadXJS(){return new Promise((res,rej)=>{if(window.ExcelJS)return res(window.ExcelJS);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";sc.onload=()=>window.ExcelJS?res(window.ExcelJS):rej();sc.onerror=rej;document.head.appendChild(sc);});}
@@ -946,8 +975,8 @@ $("manualBtn").onclick=()=>openRec([],null);
 
 /* ---------- 또 읽었어요 / 책장 / 달력 ---------- */
 $("anaFil").addEventListener("change",e=>{if(e.target.id==="anaYS")anaY=e.target.value;else if(e.target.id==="anaMS")anaM=e.target.value;else return;renderAna(kidReads());});
-$("tblFil").addEventListener("change",e=>{const y=$("tblYS").value,m=$("tblMS").value;if(e.target.id!=="tblYS"&&e.target.id!=="tblMS")return;tblM=y?(m?y+"-"+m:y):"";tblN=100;renderTable(kidReads());});
-$("tblMore").onclick=()=>{tblN+=100;renderTable(kidReads());};
+$("tblFil").addEventListener("change",e=>{const y=$("tblYS").value,m=$("tblMS").value;if(e.target.id!=="tblYS"&&e.target.id!=="tblMS")return;tblM=y?(m?y+"-"+m:y):"";tblN=10;renderTable(kidReads());});
+$("tblMore").onclick=()=>{tblN+=10;renderTable(kidReads());};
 $("xlsBtn").onclick=downloadXls;
 function showTab(t){if(!["home","report","shelf","list"].includes(t))t="home";document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(t==="report")setTimeout(()=>{try{stAuto();}catch(e){}},0);}
 $("tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;showTab(b.dataset.tab);history.replaceState(null,"","#"+b.dataset.tab);window.scrollTo(0,0);});
@@ -967,12 +996,12 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#kidAdd")){openKid();return;}
   const d=e.target.closest("[data-day]");if(d){selDay=selDay===d.dataset.day?null:d.dataset.day;renderCal(kidReads());return;}
   const b=e.target.closest("[data-book]");if(b){openBook(b.dataset.book);return;}
-  if(e.target.closest("#shelfMore")){shelfN+=20;const R=kidReads();renderShelf(R,countBy(R));}
+  if(e.target.closest("#shelfMore")){shelfN+=10;const R=kidReads();renderShelf(R,countBy(R));}
 });
 $("mPrev").onclick=()=>{month.setMonth(month.getMonth()-1);renderCal(kidReads());};
 $("mNext").onclick=()=>{month.setMonth(month.getMonth()+1);renderCal(kidReads());};
-$("sq").addEventListener("input",()=>{shelfN=20;const R=kidReads();renderShelf(R,countBy(R));});
-$("shelfFil").addEventListener("click",e=>{const b=e.target.closest("[data-sf]");if(!b)return;shelfF=b.dataset.sf;shelfN=20;const R=kidReads();renderShelf(R,countBy(R));});
+$("sq").addEventListener("input",()=>{shelfN=10;const R=kidReads();renderShelf(R,countBy(R));});
+$("shelfFil").addEventListener("click",e=>{const b=e.target.closest("[data-sf]");if(!b)return;shelfF=b.dataset.sf;shelfN=10;const R=kidReads();renderShelf(R,countBy(R));});
 $("rq").addEventListener("input",()=>renderSearch(kidReads()));
 $("rqFil").addEventListener("click",e=>{const b=e.target.closest("[data-rr]");if(!b)return;rqR=rqR===b.dataset.rr?"":b.dataset.rr;renderSearch(kidReads());});
 $("rPrev").onclick=()=>{rMonth.setMonth(rMonth.getMonth()-1);$("rStoryBox").hidden=true;renderReport(kidReads());};
@@ -1077,49 +1106,81 @@ $("famForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("f
   if(v===fam){$("famDlg").close();return;}
   fam=v;try{localStorage.setItem(FKEY,fam);}catch(e){}$("famCode").textContent=fam;$("famDlg").close();online=false;await syncLoad();toast("이어 쓰기 시작!");});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-/* ---------- 로그인 ---------- */
-const UKEY="chaekchek-user";let user="";try{user=localStorage.getItem(UKEY)||"";}catch(e){}
+/* ---------- 로그인 · 회원 ---------- */
+const UKEY="chaekchek-user",TKEY="chaekchek-token",RKEY="chaekchek-role";
+const lsG=k=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}},lsS=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
+let user=lsG(UKEY),tok=lsG(TKEY),role=lsG(RKEY);if(!tok)user="";
 let lgMode="in";
-async function deriveKey(id,pw){const enc=new TextEncoder();const km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
-  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode("chaekchek:"+id),iterations:120000},km,160);
-  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");}
-function drawUser(){$("userName").textContent=user||"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;}
-function drawLogin(){const up=lgMode==="up";document.querySelectorAll("[data-lm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lm===lgMode)));
-  $("loginTitle").textContent=up?"아이디 만들기":"로그인";$("loginGo").textContent=up?"만들기":"로그인";$("lgPw2L").hidden=!up;$("loginErr").hidden=true;
-  $("loginHint").textContent=up?(hasData(S)?"지금 이 기기에 있는 기록이 새 아이디에 그대로 담겨요. 비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요.":"아이디를 만들면 기록이 구글 드라이브에 저장돼요. 비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요."):"로그인하면 어느 기기에서든 기록이 그대로 나와요. 앱을 지웠다 다시 깔아도 로그인만 하면 돼요.";}
-function openLogin(){lgMode=user||!hasData(S)?"in":"up";$("lgId").value="";$("lgPw").value="";$("lgPw2").value="";drawLogin();$("loginDlg").showModal();}
+const EMSG={bad_id:"아이디는 영문·숫자로 4자 이상 적어 주세요",bad_pw:"비밀번호는 6자 이상으로 적어 주세요",bad_email:"이메일 주소를 다시 확인해 주세요",id_taken:"이미 있는 아이디예요. 다른 아이디로 해 주세요",bad_login:"아이디나 비밀번호가 맞지 않아요",blocked:"이용이 멈춰 있는 아이디예요. 관리자에게 물어봐 주세요",no_match:"아이디와 이메일이 맞지 않아요. 이메일을 안 적었다면 관리자에게 임시 비밀번호를 받아 주세요",need_login:"다시 로그인해 주세요",not_admin:"관리자만 볼 수 있어요",offline:"서버에 연결하지 못했어요. 인터넷을 확인해 주세요",self:"자기 자신은 바꿀 수 없어요"};
+const emsg=e=>EMSG[e&&e.code]||"잘 안 됐어요. 잠시 후 다시 해 주세요";
+const acc=(action,body)=>api(action,Object.assign({id:user,token:tok},body||{}),"auth0000000000000000");
+function setUser(j){user=j.id;tok=j.token;role=j.role;lsS(UKEY,user);lsS(TKEY,tok);lsS(RKEY,role);}
+function drawUser(){$("userName").textContent=user?user+(role==="admin"?" (관리자)":""):"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;$("pwOpen").hidden=!user;$("admOpen").hidden=!(user&&role==="admin");}
+function drawLogin(){const up=lgMode==="up",fg=lgMode==="fg";document.querySelectorAll("[data-lm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lm===lgMode)));
+  $("loginTitle").textContent=up?"회원가입":fg?"비밀번호 찾기":"로그인";$("loginGo").textContent=up?"가입하기":fg?"임시 비밀번호 받기":"로그인";
+  $("lgPw2L").hidden=!up;$("lgNameL").hidden=!up;$("lgEmailL").hidden=!(up||fg);$("lgPwL").hidden=fg;$("loginErr").hidden=true;
+  $("lgEmailL").firstChild.textContent=up?"이메일 (선택)":"가입할 때 적은 이메일";
+  $("loginHint").textContent=up?(hasData(S)?"지금 이 기기에 있는 기록이 새 아이디에 그대로 담겨요. 이메일을 적어 두면 비밀번호를 잊어도 메일로 찾을 수 있어요.":"이메일을 적어 두면 비밀번호를 잊어도 메일로 찾을 수 있어요."):fg?"아이디와 가입할 때 적은 이메일을 넣으면 임시 비밀번호를 메일로 보내 드려요. 이메일을 안 적었다면 관리자에게 임시 비밀번호를 받아 주세요.":"로그인하면 어느 기기에서든 기록이 그대로 나와요.";}
+function openLogin(){lgMode=hasData(S)&&!user?"up":"in";["lgId","lgPw","lgPw2","lgName","lgEmail"].forEach(i=>$(i).value="");drawLogin();$("loginDlg").showModal();}
 $("loginDlg").addEventListener("click",e=>{const b=e.target.closest("[data-lm]");if(b){lgMode=b.dataset.lm;drawLogin();}});
 $("loginSkip").onclick=()=>$("loginDlg").close();
 $("loginOpen").onclick=openLogin;
 $("logoutBtn").onclick=async()=>{if(!await ask("로그아웃할까요?","이 기기에서 기록이 안 보이게 돼요. 다시 로그인하면 그대로 나와요."))return;
   try{if(online)await api("save",{data:S});}catch(e){toast("저장이 안 돼서 로그아웃을 멈췄어요. 인터넷을 확인해 주세요");return;}
-  try{localStorage.removeItem(UKEY);localStorage.removeItem(FKEY);localStorage.removeItem(KEY);}catch(e){}location.reload();};
+  [UKEY,TKEY,RKEY,FKEY,KEY].forEach(k=>lsS(k,""));location.reload();};
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const err=m=>{$("loginErr").textContent=m;$("loginErr").hidden=false;};
-  const id=$("lgId").value.trim().toLowerCase(),pw=$("lgPw").value;
-  if(!/^[a-z0-9_.-]{4,30}$/.test(id)){err("아이디는 영문·숫자로 4자 이상 적어 주세요");return;}
-  if(pw.length<6){err("비밀번호는 6자 이상으로 적어 주세요");return;}
+  const id=$("lgId").value.trim().toLowerCase(),pw=$("lgPw").value,email=$("lgEmail").value.trim();
+  if(!/^[a-z0-9_.-]{4,30}$/.test(id)){err(EMSG.bad_id);return;}
+  if(lgMode!=="fg"&&pw.length<6){err(EMSG.bad_pw);return;}
   if(lgMode==="up"&&pw!==$("lgPw2").value){err("비밀번호 두 개가 서로 달라요");return;}
+  if(lgMode==="fg"&&!email){err("가입할 때 적은 이메일을 넣어 주세요");return;}
   $("loginGo").disabled=true;$("loginErr").hidden=true;
   try{
-    const key=await deriveKey(id,pw);let j;
-    try{j=await api("load",null,key);}catch(x){err("서버에 연결하지 못했어요. 인터넷을 확인해 주세요");return;}
-    const has=j.data&&Array.isArray(j.data.reads)&&hasData(Object.assign(EMPTY(),j.data));
+    if(lgMode==="fg"){await api("forgot",{id,email},"auth0000000000000000");lgMode="in";drawLogin();$("lgPw").value="";toast("임시 비밀번호를 메일로 보냈어요");$("loginHint").textContent="메일로 받은 임시 비밀번호로 로그인해 주세요. (스팸함도 확인해 보세요)";return;}
     if(lgMode==="up"){
-      if(has){err("이미 쓰고 있는 아이디예요. 로그인하거나 다른 아이디로 만들어 주세요");return;}
       if(!online)await syncLoad();
-      fam=key;user=id;try{localStorage.setItem(FKEY,fam);localStorage.setItem(UKEY,user);}catch(x){}
-      try{await api("save",{data:S});}catch(x){err("저장하지 못했어요. 잠시 후 다시 해 주세요");return;}
-      online=true;setSync("구글 드라이브에 저장됨");drawUser();$("loginDlg").close();toast("아이디를 만들었어요! 이제 로그인만 하면 돼요");
+      const j=await api("signup",{id,pw,name:$("lgName").value.trim(),email,claim:hasData(S)?fam:""},"auth0000000000000000");
+      const moved=j.key!==fam;fam=j.key;lsS(FKEY,fam);setUser(j);
+      if(moved&&hasData(S)){try{await api("save",{data:S});}catch(x){}}
+      online=true;setSync("구글 드라이브에 저장됨");drawUser();$("loginDlg").close();toast(j.role==="admin"?"가입 완료! 첫 회원이라 관리자가 됐어요":"가입 완료! 환영해요");
     }else{
-      if(!has){err("아이디나 비밀번호가 맞지 않아요");return;}
-      if(fam!==key){S=EMPTY();saveLocal();}
-      fam=key;user=id;try{localStorage.setItem(FKEY,fam);localStorage.setItem(UKEY,user);}catch(x){}
-      online=false;await syncLoad();drawUser();$("loginDlg").close();toast(id+" 님, 어서 와요!");
+      const j=await api("login",{id,pw},"auth0000000000000000");
+      if(fam!==j.key){S=EMPTY();saveLocal();}
+      fam=j.key;lsS(FKEY,fam);setUser(j);online=false;await syncLoad();render();drawUser();$("loginDlg").close();toast((j.name||id)+" 님, 어서 와요!");
+      if(j.mustChange)openPw(pw,"임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.");
     }
-  }finally{$("loginGo").disabled=false;}
+  }catch(x){err(emsg(x));}finally{$("loginGo").disabled=false;}
+});
+function openPw(old,hint){$("pwOld").value=old||"";$("pwNew").value="";$("pwNew2").value="";$("pwErr").hidden=true;$("pwHint").textContent=hint||"";$("pwDlg").showModal();}
+$("pwOpen").onclick=()=>openPw("","");
+$("pwCancel").onclick=()=>$("pwDlg").close();
+$("pwForm").addEventListener("submit",async e=>{e.preventDefault();const err=m=>{$("pwErr").textContent=m;$("pwErr").hidden=false;};
+  const n=$("pwNew").value;if(n.length<6){err(EMSG.bad_pw);return;}if(n!==$("pwNew2").value){err("새 비밀번호 두 개가 서로 달라요");return;}
+  $("pwGo").disabled=true;try{await acc("changePw",{pw:$("pwOld").value,npw:n});$("pwDlg").close();toast("비밀번호를 바꿨어요");}catch(x){err(x&&x.code==="bad_login"?"지금 비밀번호가 맞지 않아요":emsg(x));}finally{$("pwGo").disabled=false;}});
+/* 관리자: 회원 관리 */
+const admTemp={};
+const dOf=t=>{if(!t)return "-";const d=new Date(t);return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate();};
+async function drawAdm(){const el=$("admList");el.innerHTML=`<p class="hint">불러오는 중…</p>`;
+  let j;try{j=await acc("adminList");}catch(x){el.innerHTML=`<p class="empty">${esc(emsg(x))}</p>`;return;}
+  $("admInfo").textContent=`회원 ${j.users.length}명 · 임시 비밀번호는 24시간 동안만 쓸 수 있어요.`;
+  el.innerHTML=j.users.map(u=>`<div class="mu"><b>${esc(u.id)}</b>${u.role==="admin"?" · 관리자":""}${u.blocked?` · <span style="color:#E5484D">이용 멈춤</span>`:""}
+    <small>${esc([u.name,u.email||"이메일 없음","가입 "+dOf(u.created),"최근 접속 "+dOf(u.last)].filter(Boolean).join(" · "))}</small>
+    ${admTemp[u.id]?`<div class="tp">임시 비밀번호: <code>${esc(admTemp[u.id])}</code><br><small>이 회원에게 알려 주세요. 로그인하면 새 비밀번호로 바꾸게 돼요.</small></div>`:""}
+    <div class="ro"><button class="btn sm" data-at="${esc(u.id)}">임시 비밀번호 발급</button>${u.id===user?"":`<button class="btn sm" data-ab="${esc(u.id)}" data-bl="${u.blocked?"0":"1"}">${u.blocked?"이용 다시 열기":"이용 멈추기"}</button><button class="btn sm del" data-ad="${esc(u.id)}">회원 삭제</button>`}</div></div>`).join("");}
+$("admOpen").onclick=()=>{$("admDlg").showModal();drawAdm();};
+$("admClose").onclick=()=>$("admDlg").close();
+$("admList").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  try{
+    if(t.dataset.at){if(!await ask("임시 비밀번호를 발급할까요?",t.dataset.at+" 회원이 임시 비밀번호로 로그인할 수 있게 돼요."))return;const j=await acc("adminTemp",{target:t.dataset.at});admTemp[t.dataset.at]=j.temp;}
+    else if(t.dataset.ab){await acc("adminBlock",{target:t.dataset.ab,blocked:t.dataset.bl==="1"});}
+    else if(t.dataset.ad){if(!await ask("회원을 삭제할까요?",t.dataset.ad+" 아이디가 없어져요. 그 회원의 독서 기록 파일은 구글 드라이브에 남아 있어요."))return;await acc("adminDelete",{target:t.dataset.ad});}
+    else return;
+    drawAdm();
+  }catch(x){toast(emsg(x));}
 });
 drawUser();
-syncLoad().then(()=>{if(!user&&API)openLogin();});
+syncLoad().then(async()=>{if(!API)return;if(!user){openLogin();return;}
+  try{const j=await acc("me");if(j.role!==role){role=j.role;lsS(RKEY,role);drawUser();}}catch(x){if(x&&(x.code==="need_login"||x.code==="blocked")){[UKEY,TKEY,RKEY].forEach(k=>lsS(k,""));user="";tok="";role="";drawUser();toast(emsg(x));openLogin();}}});
 }
 </script>
 <script>(function(){function f(){var d=new Date();var y=document.getElementById("kYear"),m=document.getElementById("kMonth");if(y)y.textContent=d.getFullYear()+"년";if(m)m.textContent=(d.getMonth()+1)+"월";}f();setInterval(f,3600000);})();</script>
