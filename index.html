@@ -257,11 +257,12 @@ button{cursor:pointer}
 </section>
 
 <section data-v="list" class="card bkup">
-  <details id="bkDet"><summary class="jua">기록 지키기 · 우리 집 코드</summary>
-  <p class="sync">기록은 구글 드라이브의 책첵 폴더에 <b>우리 집 코드</b>로 저장돼요. 저장 상태: <b id="sync">확인 중…</b></p>
-  <div class="fam"><span>우리 집 코드</span><code id="famCode"></code><button class="btn sm" id="famCopy">복사</button></div>
-  <p class="hint">다른 폰이나 가족 폰에서 같이 쓰려면, 그 폰에서 ‘다른 기기 코드 넣기’에 이 코드를 넣으면 돼요. 코드는 비밀번호처럼 아는 사람만 기록을 볼 수 있어요.</p>
-  <button class="btn sm" id="famUse" style="margin-top:8px">다른 기기 코드 넣기</button>
+  <details id="bkDet"><summary class="jua">로그인 · 기록 지키기</summary>
+  <div class="fam"><span>로그인</span><code id="userName">로그인 안 함</code><button class="btn sm" id="loginOpen">로그인</button><button class="btn sm" id="logoutBtn" hidden>로그아웃</button></div>
+  <p class="sync">기록은 구글 드라이브의 책첵 폴더에 저장돼요. 어느 기기에서든 같은 아이디로 로그인하면 그대로 나와요. 저장 상태: <b id="sync">확인 중…</b></p>
+  <div class="fam" hidden><span>우리 집 코드</span><code id="famCode"></code><button class="btn sm" id="famCopy">복사</button></div>
+  <p class="hint">가족 폰에서도 같은 아이디와 비밀번호로 로그인하면 같이 쓸 수 있어요.</p>
+  <button class="btn sm" id="famUse" style="margin-top:8px" hidden>다른 기기 코드 넣기</button>
   <div class="bkg">
     <button class="btn" id="bkSave">백업 파일 저장</button>
     <button class="btn" id="bkCopy">백업 코드 복사</button>
@@ -416,6 +417,17 @@ details[open] summary::after{content:"접기 ▴"}
   </div>
 </form></dialog>
 
+<dialog id="loginDlg"><form class="dl" id="loginForm" method="dialog">
+  <h2 id="loginTitle">로그인</h2>
+  <div class="fil" style="margin-top:0"><button type="button" data-lm="in" aria-pressed="true">로그인</button><button type="button" data-lm="up" aria-pressed="false">처음이에요 (아이디 만들기)</button></div>
+  <p class="hint" id="loginHint" style="margin:0"></p>
+  <label>아이디<input id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영문·숫자 4자 이상"></label>
+  <label>비밀번호<input id="lgPw" type="password" autocomplete="current-password" placeholder="6자 이상"></label>
+  <label id="lgPw2L" hidden>비밀번호 한 번 더<input id="lgPw2" type="password" autocomplete="new-password"></label>
+  <p class="hint" id="loginErr" style="margin:0;color:#E5484D" hidden></p>
+  <div class="btns"><button type="button" class="btn sm" id="loginSkip">나중에</button><button type="submit" class="btn sm main" id="loginGo">로그인</button></div>
+</form></dialog>
+
 <dialog id="famDlg"><form class="dl" id="famForm" method="dialog">
   <h2>다른 기기 코드 넣기</h2>
   <p class="hint" style="margin:0">처음 쓰던 폰의 ‘우리 집 코드’를 넣으면 그 기록을 같이 쓰게 돼요. 이 폰에 있던 기록은 합쳐져요.</p>
@@ -476,9 +488,9 @@ const FKEY="chaekchek-family";
 const okFam=v=>/^[A-Za-z0-9]{16,64}$/.test(v||"");
 let fam="";try{fam=localStorage.getItem(FKEY)||"";}catch(e){}
 if(!okFam(fam)){const A="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";fam=Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>A[b%A.length]).join("");try{localStorage.setItem(FKEY,fam);}catch(e){}}
-async function api(action,body){
+async function api(action,body,keyOv){
   if(!API)throw {code:"no_api"};
-  let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,key:fam},body||{}))});}catch(e){throw {code:"offline"};}
+  let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,key:keyOv||fam},body||{}))});}catch(e){throw {code:"offline"};}
   let j;try{j=await r.json();}catch(e){throw {code:"server"};}
   if(!j.ok)throw {code:j.error||"server"};return j;
 }
@@ -1062,7 +1074,49 @@ $("famForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("f
   if(v===fam){$("famDlg").close();return;}
   fam=v;try{localStorage.setItem(FKEY,fam);}catch(e){}$("famCode").textContent=fam;$("famDlg").close();online=false;await syncLoad();toast("이어 쓰기 시작!");});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-syncLoad();
+/* ---------- 로그인 ---------- */
+const UKEY="chaekchek-user";let user="";try{user=localStorage.getItem(UKEY)||"";}catch(e){}
+let lgMode="in";
+async function deriveKey(id,pw){const enc=new TextEncoder();const km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode("chaekchek:"+id),iterations:120000},km,160);
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,"0")).join("");}
+function drawUser(){$("userName").textContent=user||"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;}
+function drawLogin(){const up=lgMode==="up";document.querySelectorAll("[data-lm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lm===lgMode)));
+  $("loginTitle").textContent=up?"아이디 만들기":"로그인";$("loginGo").textContent=up?"만들기":"로그인";$("lgPw2L").hidden=!up;$("loginErr").hidden=true;
+  $("loginHint").textContent=up?(hasData(S)?"지금 이 기기에 있는 기록이 새 아이디에 그대로 담겨요. 비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요.":"아이디를 만들면 기록이 구글 드라이브에 저장돼요. 비밀번호는 다시 찾을 수 없으니 꼭 기억해 주세요."):"로그인하면 어느 기기에서든 기록이 그대로 나와요. 앱을 지웠다 다시 깔아도 로그인만 하면 돼요.";}
+function openLogin(){lgMode=user||!hasData(S)?"in":"up";$("lgId").value="";$("lgPw").value="";$("lgPw2").value="";drawLogin();$("loginDlg").showModal();}
+$("loginDlg").addEventListener("click",e=>{const b=e.target.closest("[data-lm]");if(b){lgMode=b.dataset.lm;drawLogin();}});
+$("loginSkip").onclick=()=>$("loginDlg").close();
+$("loginOpen").onclick=openLogin;
+$("logoutBtn").onclick=async()=>{if(!await ask("로그아웃할까요?","이 기기에서 기록이 안 보이게 돼요. 다시 로그인하면 그대로 나와요."))return;
+  try{if(online)await api("save",{data:S});}catch(e){toast("저장이 안 돼서 로그아웃을 멈췄어요. 인터넷을 확인해 주세요");return;}
+  try{localStorage.removeItem(UKEY);localStorage.removeItem(FKEY);localStorage.removeItem(KEY);}catch(e){}location.reload();};
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const err=m=>{$("loginErr").textContent=m;$("loginErr").hidden=false;};
+  const id=$("lgId").value.trim().toLowerCase(),pw=$("lgPw").value;
+  if(!/^[a-z0-9_.-]{4,30}$/.test(id)){err("아이디는 영문·숫자로 4자 이상 적어 주세요");return;}
+  if(pw.length<6){err("비밀번호는 6자 이상으로 적어 주세요");return;}
+  if(lgMode==="up"&&pw!==$("lgPw2").value){err("비밀번호 두 개가 서로 달라요");return;}
+  $("loginGo").disabled=true;$("loginErr").hidden=true;
+  try{
+    const key=await deriveKey(id,pw);let j;
+    try{j=await api("load",null,key);}catch(x){err("서버에 연결하지 못했어요. 인터넷을 확인해 주세요");return;}
+    const has=j.data&&Array.isArray(j.data.reads)&&hasData(Object.assign(EMPTY(),j.data));
+    if(lgMode==="up"){
+      if(has){err("이미 쓰고 있는 아이디예요. 로그인하거나 다른 아이디로 만들어 주세요");return;}
+      if(!online)await syncLoad();
+      fam=key;user=id;try{localStorage.setItem(FKEY,fam);localStorage.setItem(UKEY,user);}catch(x){}
+      try{await api("save",{data:S});}catch(x){err("저장하지 못했어요. 잠시 후 다시 해 주세요");return;}
+      online=true;setSync("구글 드라이브에 저장됨");drawUser();$("loginDlg").close();toast("아이디를 만들었어요! 이제 로그인만 하면 돼요");
+    }else{
+      if(!has){err("아이디나 비밀번호가 맞지 않아요");return;}
+      if(fam!==key){S=EMPTY();saveLocal();}
+      fam=key;user=id;try{localStorage.setItem(FKEY,fam);localStorage.setItem(UKEY,user);}catch(x){}
+      online=false;await syncLoad();drawUser();$("loginDlg").close();toast(id+" 님, 어서 와요!");
+    }
+  }finally{$("loginGo").disabled=false;}
+});
+drawUser();
+syncLoad().then(()=>{if(!user&&API)openLogin();});
 }
 </script>
 <script>(function(){function f(){var d=new Date();var y=document.getElementById("kYear"),m=document.getElementById("kMonth");if(y)y.textContent=d.getFullYear()+"년";if(m)m.textContent=(d.getMonth()+1)+"월";}f();setInterval(f,3600000);})();</script>
