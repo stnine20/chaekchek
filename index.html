@@ -37,6 +37,63 @@ button{cursor:pointer}
 </style>
 </head>
 <body data-tab="home">
+<div id="auth" hidden>
+ <div class="au">
+  <div class="aub"><svg class="bear" viewBox="0 0 120 130" aria-hidden="true">
+  <g transform="rotate(-10 42 40)"><ellipse cx="42" cy="34" rx="12" ry="31" fill="#fff" stroke="#E9DCE4" stroke-width="2"/><ellipse cx="42" cy="36" rx="6" ry="22" fill="#FFB6CF"/></g>
+  <g transform="rotate(12 78 40)"><ellipse cx="78" cy="34" rx="12" ry="31" fill="#fff" stroke="#E9DCE4" stroke-width="2"/><ellipse cx="78" cy="36" rx="6" ry="22" fill="#FFB6CF"/></g>
+  <ellipse cx="60" cy="76" rx="38" ry="31" fill="#fff" stroke="#E9DCE4" stroke-width="2"/>
+  <ellipse cx="45" cy="72" rx="4.6" ry="5.6" fill="#2B2B33"/><ellipse cx="75" cy="72" rx="4.6" ry="5.6" fill="#2B2B33"/>
+  <circle cx="46.6" cy="70" r="1.7" fill="#fff"/><circle cx="76.6" cy="70" r="1.7" fill="#fff"/>
+  <path d="M56.5 80 Q60 77.5 63.5 80 Q60 84 56.5 80Z" fill="#FF8FB0"/>
+  <path d="M60 83 L60 86 M60 86 Q56 90 52.5 87 M60 86 Q64 90 67.5 87" stroke="#2B2B33" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="36" cy="84" rx="6.5" ry="4.5" fill="#FF8FB8" opacity=".5"/><ellipse cx="84" cy="84" rx="6.5" ry="4.5" fill="#FF8FB8" opacity=".5"/>
+  <path d="M22 104 L60 96 L98 104 L98 126 L60 118 L22 126 Z" fill="#3D9BFF"/>
+  <path d="M60 96 L60 118" stroke="#fff" stroke-width="2.4"/>
+  <path d="M30 108 L52 104 M30 114 L52 110 M68 104 L90 108 M68 110 L90 114" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="25" cy="111" rx="7.5" ry="6.5" fill="#fff" stroke="#E9DCE4" stroke-width="2"/><ellipse cx="95" cy="111" rx="7.5" ry="6.5" fill="#fff" stroke="#E9DCE4" stroke-width="2"/>
+</svg></div>
+  <h1 class="aut">책첵</h1>
+  <p class="aus" id="auSub">읽은 책을 체크하고 기록해요</p>
+  <form id="auIn" class="auf" autocomplete="on">
+    <input id="lgId" placeholder="아이디" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <input id="lgPw" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <p class="aue" id="inErr" hidden></p>
+    <button type="submit" class="btn main aubtn" id="inGo">로그인</button>
+    <p class="aul"><button type="button" data-au="fid">아이디 찾기</button><i>|</i><button type="button" data-au="fpw">비밀번호 찾기</button><i>|</i><button type="button" data-au="up">회원가입</button></p>
+  </form>
+  <form id="auUp" class="auf" hidden autocomplete="on">
+    <h2>회원가입</h2>
+    <label>아이디<input id="upId" placeholder="영문·숫자 4자 이상" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>닉네임<input id="upName" maxlength="20" placeholder="예: 하람맘"></label>
+    <label>이메일<input id="upEmail" type="email" placeholder="아이디·비밀번호 찾을 때 써요" autocomplete="email" autocapitalize="off"></label>
+    <label>비밀번호<input id="upPw" type="password" placeholder="6자 이상" autocomplete="new-password"></label>
+    <label>비밀번호 확인<input id="upPw2" type="password" autocomplete="new-password"></label>
+    <p class="hint" id="upHint" style="margin:0"></p>
+    <p class="aue" id="upErr" hidden></p>
+    <button type="submit" class="btn main aubtn" id="upGo">가입하기</button>
+    <p class="aul"><button type="button" data-au="in">로그인으로 돌아가기</button></p>
+  </form>
+  <form id="auFid" class="auf" hidden>
+    <h2>아이디 찾기</h2>
+    <p class="hint" style="margin:0">가입할 때 적은 이메일로 아이디를 보내 드려요.</p>
+    <label>이메일<input id="fidEmail" type="email" autocomplete="email" autocapitalize="off"></label>
+    <p class="aue" id="fidErr" hidden></p>
+    <button type="submit" class="btn main aubtn" id="fidGo">아이디 메일로 받기</button>
+    <p class="aul"><button type="button" data-au="in">로그인으로 돌아가기</button></p>
+  </form>
+  <form id="auFpw" class="auf" hidden>
+    <h2>비밀번호 찾기</h2>
+    <p class="hint" style="margin:0">아이디와 가입할 때 적은 이메일을 넣으면 임시 비밀번호를 메일로 보내 드려요.</p>
+    <label>아이디<input id="fpwId" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>이메일<input id="fpwEmail" type="email" autocomplete="email" autocapitalize="off"></label>
+    <p class="aue" id="fpwErr" hidden></p>
+    <button type="submit" class="btn main aubtn" id="fpwGo">임시 비밀번호 받기</button>
+    <p class="aul"><button type="button" data-au="in">로그인으로 돌아가기</button></p>
+  </form>
+ </div>
+</div>
+
 <div class="wrap">
 
 <style>
@@ -246,13 +303,29 @@ button{cursor:pointer}
 .sync{font-size:.85rem;color:var(--soft);margin-top:8px}
 .fam{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;background:var(--chip);border-radius:16px;padding:10px 12px}
 .fam span{font-family:Jua,sans-serif}
-.adm{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto}
+.adm{display:flex;flex-direction:column;gap:8px}
 .adm .mu{border:2px solid var(--line);border-radius:16px;padding:10px 12px}
 .adm .mu b{font-family:Jua,sans-serif;font-weight:400;font-size:1.02rem}
 .adm .mu small{display:block;color:var(--soft);font-size:.8rem;overflow-wrap:anywhere}
 .adm .mu .ro{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .adm .tp{background:var(--chip);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:.92rem}
 .adm .tp code{font-size:1.1rem;font-weight:700;letter-spacing:.06em;user-select:all}
+#auth{position:fixed;inset:0;z-index:60;background:#fff;overflow:auto;display:flex;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom))}
+#auth[hidden]{display:none}
+.au{width:100%;max-width:360px;margin:auto 0;display:flex;flex-direction:column;align-items:center}
+.aub svg{width:96px;height:96px}
+.aut{font-family:Jua,sans-serif;font-weight:400;font-size:2.2rem;margin:4px 0 0}
+.aus{color:var(--soft);margin:2px 0 22px;font-size:.95rem}
+.auf{width:100%;display:flex;flex-direction:column;gap:10px}
+.auf[hidden]{display:none}
+.auf h2{font-family:Jua,sans-serif;font-weight:400;font-size:1.3rem;margin:0 0 2px;text-align:center}
+.auf input{width:100%;box-sizing:border-box;min-height:50px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:#fff;font-size:1rem}
+.auf input:focus{outline:none;border-color:var(--coral)}
+.aubtn{width:100%;min-height:52px;font-size:1.1rem;margin-top:4px}
+.aue{margin:0;color:#E5484D;font-size:.9rem}
+.aul{display:flex;justify-content:center;align-items:center;gap:10px;margin:8px 0 0;font-size:.86rem;color:var(--soft)}
+.aul button{border:0;background:none;color:var(--soft);font-size:.86rem;padding:6px 2px;font-family:inherit}
+.aul i{font-style:normal;color:var(--line)}
 .fam code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.85rem;color:var(--soft)}
 </style>
 <section data-v="list" class="card tbl">
@@ -261,6 +334,12 @@ button{cursor:pointer}
   <p class="hint" id="tblInfo"></p>
   <div class="tscroll"><table class="rt"><thead><tr><th>날짜</th><th>책 이름</th><th>출판사</th><th>반응</th></tr></thead><tbody id="tblBody"></tbody></table></div>
   <button class="btn sm more" id="tblMore" hidden>더 보기</button>
+</section>
+
+<section data-v="admin" class="card">
+  <div class="mhead"><h2>회원 관리</h2><button class="btn sm" id="admRe">새로고침</button></div>
+  <p class="hint" id="admInfo" style="margin:6px 0 10px"></p>
+  <div id="admList" class="adm"></div>
 </section>
 
 <section data-v="list" class="card bkup">
@@ -318,10 +397,11 @@ input[type=date]{min-width:0;width:100%;max-width:100%;box-sizing:border-box;-we
 @keyframes sp{to{transform:rotate(360deg)}}
 .again-note{margin:0;background:var(--chip);border-radius:12px;padding:8px 12px;font-family:Jua,sans-serif;color:var(--coral)}
 body[data-tab] [data-v]{display:none}
-body[data-tab=home] [data-v=home],body[data-tab=report] [data-v=report],body[data-tab=shelf] [data-v=shelf],body[data-tab=list] [data-v=list]{display:block}
+body[data-tab=home] [data-v=home],body[data-tab=report] [data-v=report],body[data-tab=shelf] [data-v=shelf],body[data-tab=list] [data-v=list],body[data-tab=admin] [data-v=admin]{display:block}
 body[data-tab=home] .nums[data-v=home]{display:grid}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;font-family:Jua,sans-serif;font-size:.85rem;color:var(--soft);border-radius:14px}
+.tabbar button[hidden]{display:none}
 .tabbar svg{width:24px;height:24px;fill:currentColor}
 .tabbar button[aria-current=page]{color:#FF6FA5;background:#FFF0F5}
 @media(min-width:700px){.tabbar{width:100%;max-width:600px;box-sizing:border-box;margin:0;left:50%;right:auto;transform:translateX(-50%);border:2px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0}}
@@ -372,6 +452,7 @@ details[open] summary::after{content:"접기 ▴"}
   <button data-tab="report"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"/></svg>리포트</button>
   <button data-tab="shelf"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zm6 0h4v16h-4zm6.5 1 3.8 1 -3.7 14.4-3.8-1z"/></svg>책장</button>
   <button data-tab="list"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zm0 5.5h16v3H4zm0 5.5h16v3H4z"/></svg>기록표</button>
+  <button data-tab="admin" id="tabAdm" hidden><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>회원</button>
 </nav>
 
 <dialog id="recDlg"><form class="dl" id="recForm" method="dialog">
@@ -428,19 +509,6 @@ details[open] summary::after{content:"접기 ▴"}
   </div>
 </form></dialog>
 
-<dialog id="loginDlg"><form class="dl" id="loginForm" method="dialog">
-  <h2 id="loginTitle">로그인</h2>
-  <div class="fil" style="margin-top:0"><button type="button" data-lm="in" aria-pressed="true">로그인</button><button type="button" data-lm="up" aria-pressed="false">회원가입</button><button type="button" data-lm="fg" aria-pressed="false">비밀번호 찾기</button></div>
-  <p class="hint" id="loginHint" style="margin:0"></p>
-  <label>아이디<input id="lgId" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영문·숫자 4자 이상"></label>
-  <label id="lgNameL" hidden>이름 (닉네임)<input id="lgName" maxlength="20" placeholder="예: 하람맘"></label>
-  <label id="lgEmailL" hidden>이메일<input id="lgEmail" type="email" autocomplete="email" autocapitalize="off" placeholder="비밀번호 찾을 때 써요"></label>
-  <label id="lgPwL">비밀번호<input id="lgPw" type="password" autocomplete="current-password" placeholder="6자 이상"></label>
-  <label id="lgPw2L" hidden>비밀번호 한 번 더<input id="lgPw2" type="password" autocomplete="new-password"></label>
-  <p class="hint" id="loginErr" style="margin:0;color:#E5484D" hidden></p>
-  <div class="btns"><button type="button" class="btn sm" id="loginSkip">나중에</button><button type="submit" class="btn sm main" id="loginGo">로그인</button></div>
-</form></dialog>
-
 <dialog id="pwDlg"><form class="dl" id="pwForm" method="dialog">
   <h2>비밀번호 바꾸기</h2>
   <p class="hint" id="pwHint" style="margin:0"></p>
@@ -451,12 +519,7 @@ details[open] summary::after{content:"접기 ▴"}
   <div class="btns"><button type="button" class="btn sm" id="pwCancel">취소</button><button type="submit" class="btn sm main" id="pwGo">바꾸기</button></div>
 </form></dialog>
 
-<dialog id="admDlg"><div class="dl">
-  <h2>회원 관리</h2>
-  <p class="hint" id="admInfo" style="margin:0"></p>
-  <div id="admList" class="adm"></div>
-  <div class="btns"><button type="button" class="btn sm" id="admClose">닫기</button></div>
-</div></dialog>
+
 
 <dialog id="famDlg"><form class="dl" id="famForm" method="dialog">
   <h2>다른 기기 코드 넣기</h2>
@@ -978,9 +1041,10 @@ $("anaFil").addEventListener("change",e=>{if(e.target.id==="anaYS")anaY=e.target
 $("tblFil").addEventListener("change",e=>{const y=$("tblYS").value,m=$("tblMS").value;if(e.target.id!=="tblYS"&&e.target.id!=="tblMS")return;tblM=y?(m?y+"-"+m:y):"";tblN=10;renderTable(kidReads());});
 $("tblMore").onclick=()=>{tblN+=10;renderTable(kidReads());};
 $("xlsBtn").onclick=downloadXls;
-function showTab(t){if(!["home","report","shelf","list"].includes(t))t="home";document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(t==="report")setTimeout(()=>{try{stAuto();}catch(e){}},0);}
+function showTab(t){if(!["home","report","shelf","list","admin"].includes(t))t="home";if(t==="admin"&&document.body.dataset.role!=="admin")t="home";if(t==="admin")setTimeout(()=>{try{drawAdm();}catch(e){}},0);document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(t==="report")setTimeout(()=>{try{stAuto();}catch(e){}},0);}
 $("tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;showTab(b.dataset.tab);history.replaceState(null,"","#"+b.dataset.tab);window.scrollTo(0,0);});
 showTab(location.hash.slice(1));
+window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 $("goalPick").addEventListener("click",e=>{const b=e.target.closest("[data-gv]");if(b)$("goalIn").value=b.dataset.gv;});
 $("goalCancel").onclick=()=>$("goalDlg").close();
 $("goalForm").addEventListener("submit",e=>{e.preventDefault();const t=$("goalTxt").value.trim(),v=Math.max(0,Math.round(+$("goalIn").value||0));
@@ -1111,46 +1175,50 @@ const UKEY="chaekchek-user",TKEY="chaekchek-token",RKEY="chaekchek-role";
 const lsG=k=>{try{return localStorage.getItem(k)||"";}catch(e){return "";}},lsS=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
 let user=lsG(UKEY),tok=lsG(TKEY),role=lsG(RKEY);if(!tok)user="";
 let lgMode="in";
-const EMSG={bad_id:"아이디는 영문·숫자로 4자 이상 적어 주세요",bad_pw:"비밀번호는 6자 이상으로 적어 주세요",bad_email:"이메일 주소를 다시 확인해 주세요",id_taken:"이미 있는 아이디예요. 다른 아이디로 해 주세요",bad_login:"아이디나 비밀번호가 맞지 않아요",blocked:"이용이 멈춰 있는 아이디예요. 관리자에게 물어봐 주세요",no_match:"아이디와 이메일이 맞지 않아요. 이메일을 안 적었다면 관리자에게 임시 비밀번호를 받아 주세요",need_login:"다시 로그인해 주세요",not_admin:"관리자만 볼 수 있어요",offline:"서버에 연결하지 못했어요. 인터넷을 확인해 주세요",self:"자기 자신은 바꿀 수 없어요"};
+const EMSG={bad_id:"아이디는 영문·숫자로 4자 이상 적어 주세요",bad_pw:"비밀번호는 6자 이상으로 적어 주세요",bad_email:"이메일 주소를 다시 확인해 주세요",bad_name:"닉네임을 적어 주세요",name_taken:"이미 있는 닉네임이에요. 다른 닉네임으로 해 주세요",email_taken:"이미 가입된 이메일이에요. 아이디 찾기를 해 보세요",no_email:"이 이메일로 가입한 아이디가 없어요",id_taken:"이미 있는 아이디예요. 다른 아이디로 해 주세요",bad_login:"아이디나 비밀번호가 맞지 않아요",blocked:"이용이 멈춰 있는 아이디예요. 관리자에게 물어봐 주세요",no_match:"아이디와 이메일이 맞지 않아요. 그래도 안 되면 관리자에게 임시 비밀번호를 받아 주세요",need_login:"다시 로그인해 주세요",not_admin:"관리자만 볼 수 있어요",offline:"서버에 연결하지 못했어요. 인터넷을 확인해 주세요",self:"자기 자신은 바꿀 수 없어요"};
 const emsg=e=>EMSG[e&&e.code]||"잘 안 됐어요. 잠시 후 다시 해 주세요";
 const acc=(action,body)=>api(action,Object.assign({id:user,token:tok},body||{}),"auth0000000000000000");
+if(API&&!user)document.getElementById("auth").hidden=false;
 function setUser(j){user=j.id;tok=j.token;role=j.role;lsS(UKEY,user);lsS(TKEY,tok);lsS(RKEY,role);}
-function drawUser(){$("userName").textContent=user?user+(role==="admin"?" (관리자)":""):"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;$("pwOpen").hidden=!user;$("admOpen").hidden=!(user&&role==="admin");}
-function drawLogin(){const up=lgMode==="up",fg=lgMode==="fg";document.querySelectorAll("[data-lm]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lm===lgMode)));
-  $("loginTitle").textContent=up?"회원가입":fg?"비밀번호 찾기":"로그인";$("loginGo").textContent=up?"가입하기":fg?"임시 비밀번호 받기":"로그인";
-  $("lgPw2L").hidden=!up;$("lgNameL").hidden=!up;$("lgEmailL").hidden=!(up||fg);$("lgPwL").hidden=fg;$("loginErr").hidden=true;
-  $("lgEmailL").firstChild.textContent=up?"이메일 (선택)":"가입할 때 적은 이메일";
-  $("loginHint").textContent=up?(hasData(S)?"지금 이 기기에 있는 기록이 새 아이디에 그대로 담겨요. 이메일을 적어 두면 비밀번호를 잊어도 메일로 찾을 수 있어요.":"이메일을 적어 두면 비밀번호를 잊어도 메일로 찾을 수 있어요."):fg?"아이디와 가입할 때 적은 이메일을 넣으면 임시 비밀번호를 메일로 보내 드려요. 이메일을 안 적었다면 관리자에게 임시 비밀번호를 받아 주세요.":"로그인하면 어느 기기에서든 기록이 그대로 나와요.";}
-function openLogin(){lgMode=hasData(S)&&!user?"up":"in";["lgId","lgPw","lgPw2","lgName","lgEmail"].forEach(i=>$(i).value="");drawLogin();$("loginDlg").showModal();}
-$("loginDlg").addEventListener("click",e=>{const b=e.target.closest("[data-lm]");if(b){lgMode=b.dataset.lm;drawLogin();}});
-$("loginSkip").onclick=()=>$("loginDlg").close();
+function drawUser(){document.body.dataset.role=user?role:"";$("userName").textContent=user?user+(role==="admin"?" (관리자)":""):"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;$("pwOpen").hidden=!user;$("admOpen").hidden=!(user&&role==="admin");$("tabAdm").hidden=!(user&&role==="admin");}
+const AUV={in:"auIn",up:"auUp",fid:"auFid",fpw:"auFpw"};
+function showAuth(v){Object.entries(AUV).forEach(([k,id])=>{$(id).hidden=k!==v;});["inErr","upErr","fidErr","fpwErr"].forEach(i=>$(i).hidden=true);
+  $("auSub").hidden=v!=="in";$("upHint").textContent=hasData(S)?"지금 이 기기에 있는 기록이 새 아이디에 그대로 담겨요.":"";$("auth").hidden=false;window.scrollTo(0,0);}
+function openLogin(){["lgId","lgPw"].forEach(i=>$(i).value="");showAuth("in");}
+function closeAuth(){$("auth").hidden=true;}
+$("auth").addEventListener("click",e=>{const b=e.target.closest("[data-au]");if(b)showAuth(b.dataset.au);});
+const AUTHK="auth0000000000000000";
+const busy=async(btn,fn)=>{btn.disabled=true;try{await fn();}finally{btn.disabled=false;}};
+const okEmail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+$("auIn").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("inErr").textContent=m;$("inErr").hidden=false;};
+  const id=$("lgId").value.trim().toLowerCase(),pw=$("lgPw").value;if(!id||!pw){err("아이디와 비밀번호를 적어 주세요");return;}
+  $("inErr").hidden=true;busy($("inGo"),async()=>{try{
+    const j=await api("login",{id,pw},AUTHK);
+    if(fam!==j.key){S=EMPTY();saveLocal();}
+    fam=j.key;lsS(FKEY,fam);setUser(j);online=false;await syncLoad();render();drawUser();closeAuth();toast((j.name||id)+" 님, 어서 와요!");
+    if(j.mustChange)openPw(pw,"임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.");
+  }catch(x){err(emsg(x));}});});
+$("auUp").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("upErr").textContent=m;$("upErr").hidden=false;};
+  const id=$("upId").value.trim().toLowerCase(),name=$("upName").value.trim(),email=$("upEmail").value.trim(),pw=$("upPw").value;
+  if(!/^[a-z0-9_.-]{4,30}$/.test(id)){err(EMSG.bad_id);return;}if(!name){err(EMSG.bad_name);return;}if(!okEmail(email)){err(EMSG.bad_email);return;}
+  if(pw.length<6){err(EMSG.bad_pw);return;}if(pw!==$("upPw2").value){err("비밀번호 두 개가 서로 달라요");return;}
+  $("upErr").hidden=true;busy($("upGo"),async()=>{try{
+    if(!online)await syncLoad();
+    const j=await api("signup",{id,pw,name,email,claim:hasData(S)?fam:""},AUTHK);
+    const moved=j.key!==fam;fam=j.key;lsS(FKEY,fam);setUser(j);
+    if(moved&&hasData(S)){try{await api("save",{data:S});}catch(x){}}
+    online=true;setSync("구글 드라이브에 저장됨");drawUser();closeAuth();toast(j.role==="admin"?"가입 완료! 첫 회원이라 관리자가 됐어요":"가입 완료! 환영해요");
+  }catch(x){err(emsg(x));}});});
+$("auFid").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("fidErr").textContent=m;$("fidErr").hidden=false;};
+  const email=$("fidEmail").value.trim();if(!okEmail(email)){err(EMSG.bad_email);return;}
+  $("fidErr").hidden=true;busy($("fidGo"),async()=>{try{await api("findId",{email},AUTHK);showAuth("in");toast("아이디를 메일로 보냈어요 (스팸함도 확인해 보세요)");}catch(x){err(emsg(x));}});});
+$("auFpw").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("fpwErr").textContent=m;$("fpwErr").hidden=false;};
+  const id=$("fpwId").value.trim().toLowerCase(),email=$("fpwEmail").value.trim();if(!id||!okEmail(email)){err("아이디와 이메일을 적어 주세요");return;}
+  $("fpwErr").hidden=true;busy($("fpwGo"),async()=>{try{await api("forgot",{id,email},AUTHK);showAuth("in");$("lgId").value=id;toast("임시 비밀번호를 메일로 보냈어요 (스팸함도 확인해 보세요)");}catch(x){err(emsg(x));}});});
 $("loginOpen").onclick=openLogin;
-$("logoutBtn").onclick=async()=>{if(!await ask("로그아웃할까요?","이 기기에서 기록이 안 보이게 돼요. 다시 로그인하면 그대로 나와요."))return;
+$("logoutBtn").onclick=async()=>{if(!await ask("로그아웃할까요?","다시 로그인하면 기록이 그대로 나와요."))return;
   try{if(online)await api("save",{data:S});}catch(e){toast("저장이 안 돼서 로그아웃을 멈췄어요. 인터넷을 확인해 주세요");return;}
   [UKEY,TKEY,RKEY,FKEY,KEY].forEach(k=>lsS(k,""));location.reload();};
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const err=m=>{$("loginErr").textContent=m;$("loginErr").hidden=false;};
-  const id=$("lgId").value.trim().toLowerCase(),pw=$("lgPw").value,email=$("lgEmail").value.trim();
-  if(!/^[a-z0-9_.-]{4,30}$/.test(id)){err(EMSG.bad_id);return;}
-  if(lgMode!=="fg"&&pw.length<6){err(EMSG.bad_pw);return;}
-  if(lgMode==="up"&&pw!==$("lgPw2").value){err("비밀번호 두 개가 서로 달라요");return;}
-  if(lgMode==="fg"&&!email){err("가입할 때 적은 이메일을 넣어 주세요");return;}
-  $("loginGo").disabled=true;$("loginErr").hidden=true;
-  try{
-    if(lgMode==="fg"){await api("forgot",{id,email},"auth0000000000000000");lgMode="in";drawLogin();$("lgPw").value="";toast("임시 비밀번호를 메일로 보냈어요");$("loginHint").textContent="메일로 받은 임시 비밀번호로 로그인해 주세요. (스팸함도 확인해 보세요)";return;}
-    if(lgMode==="up"){
-      if(!online)await syncLoad();
-      const j=await api("signup",{id,pw,name:$("lgName").value.trim(),email,claim:hasData(S)?fam:""},"auth0000000000000000");
-      const moved=j.key!==fam;fam=j.key;lsS(FKEY,fam);setUser(j);
-      if(moved&&hasData(S)){try{await api("save",{data:S});}catch(x){}}
-      online=true;setSync("구글 드라이브에 저장됨");drawUser();$("loginDlg").close();toast(j.role==="admin"?"가입 완료! 첫 회원이라 관리자가 됐어요":"가입 완료! 환영해요");
-    }else{
-      const j=await api("login",{id,pw},"auth0000000000000000");
-      if(fam!==j.key){S=EMPTY();saveLocal();}
-      fam=j.key;lsS(FKEY,fam);setUser(j);online=false;await syncLoad();render();drawUser();$("loginDlg").close();toast((j.name||id)+" 님, 어서 와요!");
-      if(j.mustChange)openPw(pw,"임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.");
-    }
-  }catch(x){err(emsg(x));}finally{$("loginGo").disabled=false;}
-});
 function openPw(old,hint){$("pwOld").value=old||"";$("pwNew").value="";$("pwNew2").value="";$("pwErr").hidden=true;$("pwHint").textContent=hint||"";$("pwDlg").showModal();}
 $("pwOpen").onclick=()=>openPw("","");
 $("pwCancel").onclick=()=>$("pwDlg").close();
@@ -1162,13 +1230,13 @@ const admTemp={};
 const dOf=t=>{if(!t)return "-";const d=new Date(t);return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate();};
 async function drawAdm(){const el=$("admList");el.innerHTML=`<p class="hint">불러오는 중…</p>`;
   let j;try{j=await acc("adminList");}catch(x){el.innerHTML=`<p class="empty">${esc(emsg(x))}</p>`;return;}
-  $("admInfo").textContent=`회원 ${j.users.length}명 · 임시 비밀번호는 24시간 동안만 쓸 수 있어요.`;
+  $("admInfo").textContent=`회원 ${j.users.length}명 · 임시 비밀번호는 발급하고 24시간 동안만 쓸 수 있어요.`;
   el.innerHTML=j.users.map(u=>`<div class="mu"><b>${esc(u.id)}</b>${u.role==="admin"?" · 관리자":""}${u.blocked?` · <span style="color:#E5484D">이용 멈춤</span>`:""}
-    <small>${esc([u.name,u.email||"이메일 없음","가입 "+dOf(u.created),"최근 접속 "+dOf(u.last)].filter(Boolean).join(" · "))}</small>
+    <small>닉네임 ${esc(u.name||"-")} · ${esc(u.email||"이메일 없음")}</small><small>가입 ${dOf(u.created)} · 최근 접속 ${dOf(u.last)}</small>
     ${admTemp[u.id]?`<div class="tp">임시 비밀번호: <code>${esc(admTemp[u.id])}</code><br><small>이 회원에게 알려 주세요. 로그인하면 새 비밀번호로 바꾸게 돼요.</small></div>`:""}
     <div class="ro"><button class="btn sm" data-at="${esc(u.id)}">임시 비밀번호 발급</button>${u.id===user?"":`<button class="btn sm" data-ab="${esc(u.id)}" data-bl="${u.blocked?"0":"1"}">${u.blocked?"이용 다시 열기":"이용 멈추기"}</button><button class="btn sm del" data-ad="${esc(u.id)}">회원 삭제</button>`}</div></div>`).join("");}
-$("admOpen").onclick=()=>{$("admDlg").showModal();drawAdm();};
-$("admClose").onclick=()=>$("admDlg").close();
+$("admOpen").onclick=()=>{showTab("admin");history.replaceState(null,"","#admin");window.scrollTo(0,0);};
+$("admRe").onclick=()=>drawAdm();
 $("admList").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
   try{
     if(t.dataset.at){if(!await ask("임시 비밀번호를 발급할까요?",t.dataset.at+" 회원이 임시 비밀번호로 로그인할 수 있게 돼요."))return;const j=await acc("adminTemp",{target:t.dataset.at});admTemp[t.dataset.at]=j.temp;}
@@ -1178,7 +1246,7 @@ $("admList").addEventListener("click",async e=>{const t=e.target.closest("button
     drawAdm();
   }catch(x){toast(emsg(x));}
 });
-drawUser();
+drawUser();if(location.hash==="#admin")showTab("admin");
 syncLoad().then(async()=>{if(!API)return;if(!user){openLogin();return;}
   try{const j=await acc("me");if(j.role!==role){role=j.role;lsS(RKEY,role);drawUser();}}catch(x){if(x&&(x.code==="need_login"||x.code==="blocked")){[UKEY,TKEY,RKEY].forEach(k=>lsS(k,""));user="";tok="";role="";drawUser();toast(emsg(x));openLogin();}}});
 }
