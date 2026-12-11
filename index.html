@@ -437,9 +437,9 @@ details[open] summary::after{content:"접기 ▴"}
 </form></dialog>
 
 <dialog id="goalDlg"><form class="dl" id="goalForm" method="dialog">
-  <h2 id="goalTitle">이번 달 목표</h2>
+  <h2 id="goalTitle">이달의 목표</h2>
   <label>이달의 목표<input id="goalTxt" maxlength="60" placeholder="예: 과학책을 많이 읽기"></label>
-  <label>몇 번 읽을까요? (안 정해도 돼요)<input id="goalIn" type="number" min="1" max="999" inputmode="numeric"></label>
+  <label>몇 권 읽을까요? (안 정해도 돼요)<input id="goalIn" type="number" min="1" max="999" inputmode="numeric"></label>
   <div class="cands" id="goalPick"></div>
   <div class="btns"><button type="button" class="btn sm del" id="goalDel">목표 없애기</button><button type="button" class="btn sm" id="goalCancel">취소</button><button type="submit" class="btn sm main">정하기</button></div>
 </form></dialog>
@@ -606,12 +606,12 @@ function renderGoal(R){
   const el=$("goal");const k=S.kids.find(x=>x.id===cur);
   if(!k){el.innerHTML="";el.hidden=true;return;}el.hidden=false;
   const ym=ymNow(),m=+ym.slice(5),g=goalOf(k.id,ym),n=R.filter(r=>r.date.slice(0,7)===ym).length;
-  if(!g.t&&!g.n){el.innerHTML=`<div class="gh2"><b>${m}월의 목표를 정해 볼까요?</b><button class="gset" id="goalSet">목표 정하기</button></div><p class="hint" style="margin:4px 0 0">예: 과학책을 많이 읽기, 50번 읽기</p>`;return;}
+  if(!g.t&&!g.n){el.innerHTML=`<div class="gh2"><b>${m}월의 목표를 정해 볼까요?</b><button class="gset" id="goalSet">목표 정하기</button></div><p class="hint" style="margin:4px 0 0">예: 과학책을 많이 읽기, 50권 읽기</p>`;return;}
   let h=`<div class="gh2"><span class="gl">${m}월의 목표</span><button class="gset" id="goalSet">수정</button></div>`;
   if(g.t)h+=`<p class="gt">${esc(g.t)}</p>`;
   if(g.n){const p=Math.min(100,Math.round(n/g.n*100)),left=g.n-n;const d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),dl=last-d.getDate()+1;
     h+=`<div class="gtrack"><div class="gfill" style="width:${p}%"></div>${HOP.replace('class="ghop"',`class="ghop" style="left:${Math.max(4,Math.min(96,p))}%"`)}</div>
-    <p class="hint" style="margin:4px 0 0">${g.n}번 중 ${n}번 · ${left<=0?"목표 달성! 토끼가 폴짝폴짝 신났어요":`${left}번 남았어요 · 하루 ${Math.ceil(left/dl)}번이면 돼요`}</p>`;}
+    <p class="hint" style="margin:4px 0 0">${g.n}권 중 ${n}권 · ${left<=0?"목표 달성! 토끼가 폴짝폴짝 신났어요":`${left}권 남았어요 · 하루 ${Math.ceil(left/dl)}권이면 돼요`}</p>`;}
   el.innerHTML=h;
 }
 function openGoal(){const k=S.kids.find(x=>x.id===cur);if(!k){openKid();return;}const ym=ymNow(),g=goalOf(k.id,ym);
@@ -619,7 +619,7 @@ function openGoal(){const k=S.kids.find(x=>x.id===cur);if(!k){openKid();return;}
   const pm=new Date();pm.setDate(1);pm.setMonth(pm.getMonth()-1);const pym=pm.getFullYear()+"-"+pad(pm.getMonth()+1);
   const prev=S.reads.filter(r=>r.kid===k.id&&r.date.slice(0,7)===pym).length;
   const opts=[...new Set([30,50,100,prev?Math.ceil(prev*1.1):0].filter(Boolean))].sort((a,b)=>a-b);
-  $("goalPick").innerHTML=opts.map(v=>`<button type="button" class="cand" data-gv="${v}">${v}번${prev&&v===Math.ceil(prev*1.1)?" (지난달보다 조금 더)":""}</button>`).join("");
+  $("goalPick").innerHTML=opts.map(v=>`<button type="button" class="cand" data-gv="${v}">${v}권${prev&&v===Math.ceil(prev*1.1)?" (지난달보다 조금 더)":""}</button>`).join("");
   $("goalDel").hidden=!(g.t||g.n);$("goalDlg").showModal();}
 function countBy(R){const m={};R.forEach(r=>{m[r.book]=(m[r.book]||0)+1;});return m;}
 function renderCal(R){
@@ -695,7 +695,7 @@ function renderReport(R){
     tc?["좋아한 분야",`${esc(tc[0])} <em>${tc[1]}번</em>`]:null,
     ts?["많이 읽은 전집",`${esc(ts[0])} <em>${ts[1]}번</em>`]:null,
     ["연속 독서",`${best}일 연속`],
-    (()=>{const g=goalOf(cur,ym);if(!g.t&&!g.n)return null;const parts=[];if(g.t)parts.push(esc(g.t));if(g.n)parts.push(MR.length>=g.n?`<span class="up">${g.n}번 달성!</span>`:`${g.n}번 중 ${MR.length}번 (${Math.round(MR.length/g.n*100)}%)`);return ["이달 목표",parts.join(" · ")];})(),
+    (()=>{const g=goalOf(cur,ym);if(!g.t&&!g.n)return null;const parts=[];if(g.t)parts.push(esc(g.t));if(g.n)parts.push(MR.length>=g.n?`<span class="up">${g.n}권 달성!</span>`:`${g.n}권 중 ${MR.length}권 (${Math.round(MR.length/g.n*100)}%)`);return ["이달 목표",parts.join(" · ")];})(),
     fav?["즐겨찾기 책",`${fav}권 읽었어요`]:null,
     love?["아주 좋아한 순간",`${love}번`]:null
   ].filter(Boolean);
@@ -703,7 +703,7 @@ function renderReport(R){
   reportText=`[${name} ${Y}년 ${M+1}월 독서 리포트]\n읽은 횟수 ${MR.length}번 · 읽은 책 ${books.size}권 · 책 읽은 날 ${days.length}일\n새로 만난 책 ${neu}권 · 다독 ${re}번 · 하루 평균 ${(MR.length/days.length).toFixed(1)}권 · ${best}일 연속\n`
     +(prev?`지난달보다 ${diff>=0?diff+"권 더":(-diff)+"권 덜"} 읽었어요\n`:"")
     +(tb&&S.books[tb[0]]?`가장 많이 읽은 책: ${bookName(S.books[tb[0]])} (${tb[1]}번)\n`:"")
-    +((g=>g.t||g.n?`이달 목표: ${[g.t,g.n?g.n+"번 중 "+MR.length+"번"+(MR.length>=g.n?" 달성!":""):""].filter(Boolean).join(" · ")}\n`:"")(goalOf(cur,ym)))+(tc?`좋아한 분야: ${tc[0]}\n`:"")+(ts?`많이 읽은 전집: ${ts[0]}\n`:"");
+    +((g=>g.t||g.n?`이달 목표: ${[g.t,g.n?g.n+"권 중 "+MR.length+"권"+(MR.length>=g.n?" 달성!":""):""].filter(Boolean).join(" · ")}\n`:"")(goalOf(cur,ym)))+(tc?`좋아한 분야: ${tc[0]}\n`:"")+(ts?`많이 읽은 전집: ${ts[0]}\n`:"");
   $("rStory").hidden=!sampler;
   setTimeout(()=>{try{stAuto();}catch(e){}},0);
 }
@@ -956,7 +956,7 @@ $("goalPick").addEventListener("click",e=>{const b=e.target.closest("[data-gv]")
 $("goalCancel").onclick=()=>$("goalDlg").close();
 $("goalForm").addEventListener("submit",e=>{e.preventDefault();const t=$("goalTxt").value.trim(),v=Math.max(0,Math.round(+$("goalIn").value||0));
   if(!t&&!v){toast("목표를 적거나 번수를 넣어 주세요");return;}
-  S.goals=S.goals||{};S.goals[cur]=Object.assign({},S.goals[cur]||{},{[ymNow()]:{t,n:v}});persist();$("goalDlg").close();render();toast("이번 달 목표를 정했어요! 화이팅");});
+  S.goals=S.goals||{};S.goals[cur]=Object.assign({},S.goals[cur]||{},{[ymNow()]:{t,n:v}});persist();$("goalDlg").close();render();toast("이달의 목표를 정했어요! 화이팅");});
 $("goalDel").onclick=()=>{if(S.goals&&S.goals[cur]){S.goals[cur][ymNow()]={t:"",n:0};}persist();$("goalDlg").close();render();};
 document.addEventListener("click",e=>{
   if(e.target.closest("#goalSet")){openGoal();return;}
