@@ -381,6 +381,7 @@ details[open] summary::after{content:"접기 ▴"}
 <dialog id="kidDlg"><form class="dl" id="kidForm" method="dialog">
   <h2 id="kidTitle">아이 추가</h2>
   <label>이름이나 별명<input id="kidName" required maxlength="20"></label>
+  <p class="rlab" style="margin:0 0 -4px">성별</p><div class="fil" id="kidSex" style="margin-top:0"><button type="button" data-sex="m" aria-pressed="false">남자</button><button type="button" data-sex="f" aria-pressed="false">여자</button></div>
   <label>생일 (선택)<input type="date" id="kidBd"></label>
   <div class="btns">
     <button type="button" class="btn sm del" id="kidDel" hidden>지우기</button>
@@ -577,7 +578,7 @@ function kidAge(bd){if(!bd)return "";const b=new Date(bd+"T00:00:00"),n=new Date
 /* ---------- 그리기 ---------- */
 function render(){
   const k=S.kids.find(x=>x.id===cur);
-  $("kids").innerHTML=S.kids.map(x=>`<button class="kid" data-kid="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)}<small>${esc(kidAge(x.bd))}</small></button>`).join("")+`<button class="kid add" id="kidAdd">+ 아이</button>`;
+  $("kids").innerHTML=S.kids.map(x=>`<button class="kid" data-kid="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)}<small>${esc([x.sex==="m"?"남자":x.sex==="f"?"여자":"",kidAge(x.bd)].filter(Boolean).join(" · "))}</small></button>`).join("")+`<button class="kid add" id="kidAdd">+ 아이</button>`;
   const name=k?k.name:"우리 아이";
   $("tTitle").textContent=name+"의 취향";
   $("todayLab").textContent=k?name+" 오늘":"오늘";
@@ -1026,10 +1027,12 @@ $("bookDel").onclick=async()=>{if(!(await ask("이 책을 지울까요?","이 �
 
 /* ---------- 아이 ---------- */
 let kidEdit=null;
-function openKid(id){kidEdit=id||null;const k=S.kids.find(x=>x.id===id);$("kidTitle").textContent=k?"아이 정보 수정":"아이 추가";$("kidName").value=k?k.name:"";$("kidBd").value=k?k.bd||"":"";$("kidDel").hidden=!k;$("kidDlg").showModal();}
+let kidSexV="";function drawKidSex(){document.querySelectorAll("#kidSex [data-sex]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sex===kidSexV)));}
+$("kidSex").addEventListener("click",e=>{const b=e.target.closest("[data-sex]");if(!b)return;kidSexV=kidSexV===b.dataset.sex?"":b.dataset.sex;drawKidSex();});
+function openKid(id){kidEdit=id||null;const k=S.kids.find(x=>x.id===id);$("kidTitle").textContent=k?"아이 정보 수정":"아이 추가";$("kidName").value=k?k.name:"";$("kidBd").value=k?k.bd||"":"";kidSexV=k?k.sex||"":"";drawKidSex();$("kidDel").hidden=!k;$("kidDlg").showModal();}
 $("kidCancel").onclick=()=>$("kidDlg").close();
 $("kidForm").addEventListener("submit",e=>{e.preventDefault();const name=$("kidName").value.trim();if(!name)return;const bd=$("kidBd").value;
-  if(kidEdit){const k=S.kids.find(x=>x.id===kidEdit);k.name=name;k.bd=bd;}else{const k={id:uid("k"),name,bd};S.kids.push(k);cur=k.id;}
+  if(kidEdit){const k=S.kids.find(x=>x.id===kidEdit);k.name=name;k.bd=bd;k.sex=kidSexV;}else{const k={id:uid("k"),name,bd,sex:kidSexV};S.kids.push(k);cur=k.id;}
   persist([]);$("kidDlg").close();render();});
 $("kidDel").onclick=async()=>{if(!(await ask("아이 정보를 지울까요?","이 아이의 읽은 기록도 모두 지워져요.")))return;const ys=new Set();S.reads=S.reads.filter(r=>{if(r.kid===kidEdit){ys.add(r.date.slice(0,4));S.del.push(r.id);return false;}return true;});S.kids=S.kids.filter(k=>k.id!==kidEdit);S.del.push(kidEdit);cur=S.kids[0]?.id||null;persist([...ys]);$("kidDlg").close();render();};
 
@@ -1039,7 +1042,7 @@ $("storyBtn").onclick=async()=>{
   const lines=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([id,n])=>{const b=S.books[id]||{};return `- ${bookName(b)}${b.series?" / 전집: "+b.series:""}${b.cat?" / 분야: "+b.cat:""} / ${n}번`;}).join("\n");
   const rx=R.filter(r=>r.react).slice(-40).map(r=>`${bookName(S.books[r.book])}: ${REACT.find(x=>x.k===r.react)?.l}${r.memo?" ("+r.memo+")":""}`).join("\n");
   const box=$("story");
-  const tp=`아이 독서 기록을 보고 부모에게 아이의 책 취향을 다정하게 알려 주세요. 아이 이름: ${k?k.name:"아이"}${k&&k.bd?", "+kidAge(k.bd):""}. 반말 말고 부드러운 존댓말, 귀여운 말투, 5~7문장. 기록에 있는 사실만 말하고, 좋아하는 분야·자주 다시 읽는 책·반응을 짚은 뒤, 다음에 읽어 볼 만한 책 '종류'를 한두 가지 제안해 주세요(특정 상품을 지어내지 말 것). 굵게 표시나 목록 기호 없이 문장으로만.\n\n최근 읽은 책(많이 읽은 순):\n${lines}\n\n반응·메모:\n${rx||"없음"}`;
+  const tp=`아이 독서 기록을 보고 부모에게 아이의 책 취향을 다정하게 알려 주세요. 아이 이름: ${k?k.name:"아이"}${k&&k.sex?", "+(k.sex==="m"?"남자아이":"여자아이"):""}${k&&k.bd?", "+kidAge(k.bd):""}. 반말 말고 부드러운 존댓말, 귀여운 말투, 5~7문장. 기록에 있는 사실만 말하고, 좋아하는 분야·자주 다시 읽는 책·반응을 짚은 뒤, 다음에 읽어 볼 만한 책 '종류'를 한두 가지 제안해 주세요(특정 상품을 지어내지 말 것). 굵게 표시나 목록 기호 없이 문장으로만.\n\n최근 읽은 책(많이 읽은 순):\n${lines}\n\n반응·메모:\n${rx||"없음"}`;
   const tk=stKey("T"+tp);let tc="";try{tc=localStorage.getItem(tk)||"";}catch(e){}
   if(tc&&(box.hidden||box.textContent!==tc)){box.hidden=false;box.textContent=tc;return;}
   box.hidden=false;box.textContent="토끼가 생각하는 중…";$("storyBtn").disabled=true;
