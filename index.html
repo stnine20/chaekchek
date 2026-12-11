@@ -157,8 +157,7 @@ button{cursor:pointer}
   <div class="mhead"><button class="nav" id="rPrev" aria-label="지난달 리포트">‹</button><h2 id="rTitle">이번 달 리포트</h2><button class="nav" id="rNext" aria-label="다음달 리포트">›</button></div>
   <div id="report"></div>
   <div class="rbtns">
-    <button class="btn sm" id="rCopy">리포트 복사</button>
-    <button class="btn sm" id="rStory" hidden>토끼 한마디</button>
+    <button class="btn sm" id="rStory" hidden>토끼 한마디 다시 듣기</button>
   </div>
   <div class="story" id="rStoryBox" hidden></div>
 </section>
@@ -662,7 +661,7 @@ function renderReport(R){
   const k=S.kids.find(x=>x.id===cur),name=k?k.name:"우리 아이";
   $("rTitle").textContent=(M+1)+"월 리포트";
   const F=firsts(R),MR=R.filter(r=>r.date.slice(0,7)===ym),prev=R.filter(r=>r.date.slice(0,7)===pym).length;
-  if(!MR.length){$("report").innerHTML=`<p class="empty">${M+1}월에는 아직 기록이 없어요.</p>`;reportText="";$("rStory").hidden=true;return;}
+  if(!MR.length){$("report").innerHTML=`<p class="empty">${M+1}월에는 아직 기록이 없어요.</p>`;reportText="";$("rStory").hidden=true;$("rStoryBox").hidden=true;return;}
   const books=new Set(MR.map(r=>r.book)),neu=MR.filter(r=>F[r.book]===r.id).length,re=MR.length-neu;
   const days=[...new Set(MR.map(r=>r.date))].sort();
   let best=1,run=1;for(let i=1;i<days.length;i++){const a=new Date(days[i-1]+"T00:00:00"),b=new Date(days[i]+"T00:00:00");run=(b-a)/864e5===1?run+1:1;best=Math.max(best,run);}
@@ -688,6 +687,7 @@ function renderReport(R){
     +(tb&&S.books[tb[0]]?`가장 많이 읽은 책: ${bookName(S.books[tb[0]])} (${tb[1]}번)\n`:"")
     +((g=>g.t||g.n?`이달 목표: ${[g.t,g.n?g.n+"번 중 "+MR.length+"번"+(MR.length>=g.n?" 달성!":""):""].filter(Boolean).join(" · ")}\n`:"")(goalOf(cur,ym)))+(tc?`좋아한 분야: ${tc[0]}\n`:"")+(ts?`많이 읽은 전집: ${ts[0]}\n`:"");
   $("rStory").hidden=!sampler;
+  setTimeout(()=>{try{stAuto();}catch(e){}},0);
 }
 function renderSearch(R){
   $("rqFil").innerHTML=`<button data-rr="" aria-pressed="${!rqR}">전체</button>`+REACT.map(r=>`<button data-rr="${r.k}" aria-pressed="${rqR===r.k}">${r.l}</button>`).join("")+`<button data-rr="memo" aria-pressed="${rqR==="memo"}">메모 있는 것</button>`;
@@ -712,7 +712,7 @@ let anaP="month",tblM="",tblN=100;
 function pubOf(b){return b?(b.pub||(b.series?(CAT.find(c=>c.name===b.series)||{}).pub:"")||""):"";}
 function renderAna(R){
   const t=today(),ym=t.slice(0,7),y=t.slice(0,4);
-  $("anaFil").innerHTML=[["month","이번 달"],["year","올해"],["all","전체"]].map(([k,l])=>`<button data-ap="${k}" aria-pressed="${anaP===k}">${l}</button>`).join("");
+  $("anaFil").innerHTML=[["year",new Date().getFullYear()+"년"],["month",(new Date().getMonth()+1)+"월"],["all","전체"]].map(([k,l])=>`<button data-ap="${k}" aria-pressed="${anaP===k}">${l}</button>`).join("");
   const P=R.filter(r=>anaP==="month"?r.date.slice(0,7)===ym:anaP==="year"?r.date.slice(0,4)===y:true);
   const el=$("ana");
   if(!P.length){el.innerHTML=`<p class="empty">이 기간에는 아직 기록이 없어요.</p>`;return;}
@@ -877,7 +877,7 @@ $("anaFil").addEventListener("click",e=>{const b=e.target.closest("[data-ap]");i
 $("tblFil").addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)return;tblM=b.dataset.tm;tblN=100;renderTable(kidReads());});
 $("tblMore").onclick=()=>{tblN+=100;renderTable(kidReads());};
 $("xlsBtn").onclick=downloadXls;
-function showTab(t){if(!["home","report","shelf","list"].includes(t))t="home";document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
+function showTab(t){if(!["home","report","shelf","list"].includes(t))t="home";document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});if(t==="report")setTimeout(()=>{try{stAuto();}catch(e){}},0);}
 $("tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;showTab(b.dataset.tab);history.replaceState(null,"","#"+b.dataset.tab);window.scrollTo(0,0);});
 showTab(location.hash.slice(1));
 $("goalPick").addEventListener("click",e=>{const b=e.target.closest("[data-gv]");if(b)$("goalIn").value=b.dataset.gv;});
@@ -905,11 +905,17 @@ $("rq").addEventListener("input",()=>renderSearch(kidReads()));
 $("rqFil").addEventListener("click",e=>{const b=e.target.closest("[data-rr]");if(!b)return;rqR=rqR===b.dataset.rr?"":b.dataset.rr;renderSearch(kidReads());});
 $("rPrev").onclick=()=>{rMonth.setMonth(rMonth.getMonth()-1);$("rStoryBox").hidden=true;renderReport(kidReads());};
 $("rNext").onclick=()=>{rMonth.setMonth(rMonth.getMonth()+1);$("rStoryBox").hidden=true;renderReport(kidReads());};
-$("rCopy").onclick=()=>{if(!reportText){toast("이 달은 기록이 없어요");return;}try{navigator.clipboard.writeText(reportText).then(()=>toast("리포트를 복사했어요. 가족 단톡방에 붙여 보세요"),()=>toast("복사가 막혀 있어요"));}catch(e){toast("복사가 막혀 있어요");}};
+const STP="아이의 한 달 독서 리포트를 보고, 아이에게 직접 말해 주는 토끼의 칭찬 한마디를 써 주세요. 3~4문장, 아주 쉬운 말, 다정한 반말, 리포트에 있는 사실만. 굵게 표시나 목록 없이.\n\n";
+function stKey(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return "chaekchek-story-"+(h>>>0).toString(36);}
+function stGet(t){try{return localStorage.getItem(stKey(t))||"";}catch(e){return "";}}
+const stBusy={};
+function stFetch(t){const k=stKey(t);if(stBusy[k])return stBusy[k];stBusy[k]=sampler(STP+t).then(r=>{const x=String(r.text||"").replace(/\n{2,}/g,"\n").trim();try{localStorage.setItem(k,x);}catch(e){}delete stBusy[k];return x;},e=>{delete stBusy[k];throw e;});return stBusy[k];}
+function stAuto(){if(!sampler||!reportText||document.body.dataset.tab!=="report")return;const t=reportText,box=$("rStoryBox");const c=stGet(t);if(c){box.hidden=false;box.textContent=c;return;}box.hidden=false;box.textContent="토끼가 생각하는 중…";stFetch(t).then(x=>{if(reportText===t){box.hidden=false;box.textContent=x;}},()=>{if(reportText===t)box.hidden=true;});}
 $("rStory").onclick=async()=>{
-  if(!sampler||!reportText)return;const box=$("rStoryBox");box.hidden=false;box.textContent="토끼가 생각하는 중…";$("rStory").disabled=true;
-  try{await sampler("아이의 한 달 독서 리포트를 보고, 아이에게 직접 말해 주는 토끼의 칭찬 한마디를 써 주세요. 3~4문장, 아주 쉬운 말, 다정한 반말, 리포트에 있는 사실만. 굵게 표시나 목록 없이.\n\n"+reportText,{onText:({text})=>{box.textContent=text;},cache:{gcTime:3600000}});}
-  catch(err){box.textContent=err&&err.text?err.text:"지금은 이야기를 못 했어요. 잠시 후 다시 눌러 주세요.";}
+  if(!sampler||!reportText)return;const t=reportText,box=$("rStoryBox");box.hidden=false;box.textContent="토끼가 생각하는 중…";$("rStory").disabled=true;
+  try{localStorage.removeItem(stKey(t));}catch(e){}
+  try{const x=await stFetch(t);if(reportText===t)box.textContent=x;}
+  catch(err){box.textContent="지금은 이야기를 못 했어요. 잠시 후 다시 눌러 주세요.";}
   $("rStory").disabled=false;
 };
 $("favTog").onclick=()=>{const b=S.books[bookId];if(!b)return;b.fav=!b.fav;$("favTog").setAttribute("aria-pressed",String(b.fav));persist([]);render();toast(b.fav?"즐겨찾기에 넣었어요":"즐겨찾기에서 뺐어요");};
@@ -961,9 +967,13 @@ $("storyBtn").onclick=async()=>{
   if(!sampler)return;const R=kidReads();const k=S.kids.find(x=>x.id===cur);const cnt=countBy(R);
   const lines=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,40).map(([id,n])=>{const b=S.books[id]||{};return `- ${bookName(b)}${b.series?" / 전집: "+b.series:""}${b.cat?" / 분야: "+b.cat:""} / ${n}번`;}).join("\n");
   const rx=R.filter(r=>r.react).slice(-40).map(r=>`${bookName(S.books[r.book])}: ${REACT.find(x=>x.k===r.react)?.l}${r.memo?" ("+r.memo+")":""}`).join("\n");
-  const box=$("story");box.hidden=false;box.textContent="토끼가 생각하는 중…";$("storyBtn").disabled=true;
+  const box=$("story");
+  const tp=`아이 독서 기록을 보고 부모에게 아이의 책 취향을 다정하게 알려 주세요. 아이 이름: ${k?k.name:"아이"}${k&&k.bd?", "+kidAge(k.bd):""}. 반말 말고 부드러운 존댓말, 귀여운 말투, 5~7문장. 기록에 있는 사실만 말하고, 좋아하는 분야·자주 다시 읽는 책·반응을 짚은 뒤, 다음에 읽어 볼 만한 책 '종류'를 한두 가지 제안해 주세요(특정 상품을 지어내지 말 것). 굵게 표시나 목록 기호 없이 문장으로만.\n\n최근 읽은 책(많이 읽은 순):\n${lines}\n\n반응·메모:\n${rx||"없음"}`;
+  const tk=stKey("T"+tp);let tc="";try{tc=localStorage.getItem(tk)||"";}catch(e){}
+  if(tc&&(box.hidden||box.textContent!==tc)){box.hidden=false;box.textContent=tc;return;}
+  box.hidden=false;box.textContent="토끼가 생각하는 중…";$("storyBtn").disabled=true;
   try{
-    await sampler(`아이 독서 기록을 보고 부모에게 아이의 책 취향을 다정하게 알려 주세요. 아이 이름: ${k?k.name:"아이"}${k&&k.bd?", "+kidAge(k.bd):""}. 반말 말고 부드러운 존댓말, 귀여운 말투, 5~7문장. 기록에 있는 사실만 말하고, 좋아하는 분야·자주 다시 읽는 책·반응을 짚은 뒤, 다음에 읽어 볼 만한 책 '종류'를 한두 가지 제안해 주세요(특정 상품을 지어내지 말 것). 굵게 표시나 목록 기호 없이 문장으로만.\n\n최근 읽은 책(많이 읽은 순):\n${lines}\n\n반응·메모:\n${rx||"없음"}`,{onText:({text})=>{box.textContent=text;},cache:{gcTime:3600000}});
+    const r=await sampler(tp);const x=String(r.text||"").replace(/\n{2,}/g,"\n").trim();box.textContent=x;try{localStorage.setItem(tk,x);}catch(e){}
   }catch(err){box.textContent=err&&err.text?err.text:(err&&err.code==="not_granted"?"토끼 이야기를 쓸 수 없어요.":"지금은 이야기를 못 했어요. 잠시 후 다시 눌러 주세요.");}
   $("storyBtn").disabled=false;
 };
