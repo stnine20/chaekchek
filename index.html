@@ -140,8 +140,8 @@ button{cursor:pointer}
 .yb em{font-style:normal;font-size:.72rem;font-family:Jua,sans-serif}
 </style>
 <div class="nums" data-v="home">
-  <div class="nb"><div class="v" id="nMonth">0</div><div class="k">이번 달</div></div>
-  <div class="nb"><div class="v" id="nYear">0</div><div class="k">올해</div></div>
+  <div class="nb"><div class="v" id="nYear">0</div><div class="k" id="kYear">올해</div></div>
+  <div class="nb"><div class="v" id="nMonth">0</div><div class="k" id="kMonth">이번 달</div></div>
   <div class="nb"><div class="v" id="nBooks">0</div><div class="k">읽은 책 종류</div></div>
   <div class="nb"><div class="v" id="nRe">0</div><div class="k">올해 재독</div></div>
 </div>
@@ -990,5 +990,6 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 syncLoad();
 }
 </script>
+<script>(function(){function f(){var d=new Date();var y=document.getElementById("kYear"),m=document.getElementById("kMonth");if(y)y.textContent=d.getFullYear()+"년";if(m)m.textContent=(d.getMonth()+1)+"월";}f();setInterval(f,3600000);})();</script>
 </body>
 </html>
