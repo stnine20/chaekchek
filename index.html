@@ -281,6 +281,7 @@ dialog::backdrop{background:rgba(40,25,10,.5)}
 .dl input,.dl select,.dl textarea{font-size:16px;color:var(--ink);background:var(--chip);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 .row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
 .row2>*{min-width:0}
+.row2.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 input[type=date]{min-width:0;width:100%;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
 .row2:has(input[type=date]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
@@ -388,6 +389,7 @@ details[open] summary::after{content:"접기 ▴"}
   <div class="fh"><h2 id="bookTitle" tabindex="-1" autofocus style="outline:none"></h2><button type="button" class="star" id="favTog" aria-pressed="false" aria-label="즐겨찾기">★</button></div>
   <div class="row2"><label>책 제목<input id="bkT"></label><label>권 번호<input id="bkV" inputmode="numeric"></label></div>
   <label>전집 이름<input id="bkS" list="seriesList"></label>
+  <label>출판사<input id="bkP" placeholder="모르면 비워요"></label>
   <div id="bookReads"></div>
   <div class="btns">
     <button type="button" class="btn sm del" id="bookDel">책 지우기</button>
@@ -798,14 +800,14 @@ function drawFound(){
   $("recBody").innerHTML=found.map((f,i)=>`<div class="found${f.on?"":" off"}" data-i="${i}">
     ${found.length>1?`<div class="fh"><b>${i+1}번째 책</b><button type="button" class="tog" data-tog="${i}">${f.on?"이 책 빼기":"다시 넣기"}</button></div>`:""}
     ${f.prev?`<p class="again-note">전에 ${f.prev}번 읽은 책이에요. 저장하면 ${f.prev+1}번째로 기록돼요 <button type="button" class="tog" data-notold="${i}">다른 책이에요</button></p>`:""}
-    <div class="row2"><label>책 제목<input data-f="title" value="${esc(f.title)}" placeholder="예: 수박 수영장"></label><label>권 번호<input data-f="vol" value="${esc(f.vol)}" inputmode="numeric" placeholder="모르면 비워요"></label></div>
-    <label>전집 이름<input data-f="series" list="seriesList" value="${esc(f.series)}" placeholder="전집이 아니면 비워요"></label>
+    <div class="row2"><label>책 제목<input data-f="title" value="${esc(f.title)}" placeholder="예: 수박 수영장"></label><label>권 번호<input data-f="vol" value="${esc(f.vol)}" inputmode="numeric" placeholder="예: 3"></label></div>
+    <div class="row2 half"><label>전집 이름<input data-f="series" list="seriesList" value="${esc(f.series)}" placeholder="없으면 비워요"></label><label>출판사<input data-f="pub" value="${esc(f.pub||"")}" placeholder="없으면 비워요"></label></div>
     ${f.cands.length?`<div class="cands">${f.cands.map(c=>`<button type="button" class="cand" data-cand="${esc(c.name)}" data-pub="${esc(c.pub)}" aria-pressed="${c.name===f.series}">${esc(c.pub)} · ${esc(c.name)}</button>`).join("")}</div>`:""}
     <p class="rlab">반응</p><div class="reacts">${REACT.map(r=>`<button type="button" class="rc" data-react="${r.k}" aria-pressed="${f.react===r.k}">${face(r)}${r.l}</button>`).join("")}</div>
     <label>한 줄 메모 (안 써도 돼요)<input data-f="memo" value="${esc(f.memo)}" maxlength="80" placeholder="예: 수박 씨 뱉는 장면에서 깔깔"></label>
   </div>`).join("");
 }
-$("recBody").addEventListener("input",e=>{const box=e.target.closest(".found");const f=e.target.dataset.f;if(box&&f)found[+box.dataset.i][f]=e.target.value;});
+$("recBody").addEventListener("input",e=>{const box=e.target.closest(".found");const f=e.target.dataset.f;if(box&&f){const o=found[+box.dataset.i];o[f]=e.target.value;if(f==="series"){const c=CAT.find(c=>c.name===e.target.value.trim());const pi=box.querySelector('[data-f="pub"]');if(c&&pi&&!pi.value.trim()){o.pub=c.pub;pi.value=c.pub;}}}});
 $("recBody").addEventListener("click",e=>{
   const box=e.target.closest(".found");if(!box)return;const f=found[+box.dataset.i];
   const t=e.target.closest("[data-tog]");if(t){f.on=!f.on;drawFound();return;}
@@ -823,7 +825,9 @@ $("recForm").addEventListener("submit",e=>{
     const title=f.title.trim(),series=f.series.trim(),vol=String(f.vol||"").replace(/[^0-9]/g,"");
     const key=bookKey(title,series,vol);
     S.del=S.del.filter(x=>x!==key);
-    if(!S.books[key])S.books[key]={title,series,vol,pub:series?(CAT.find(c=>c.name===series)||{}).pub||f.pub:"",cat:catOf(series)};
+    const pubIn=String(f.pub||"").trim();
+    if(!S.books[key])S.books[key]={title,series,vol,pub:pubIn||(series?(CAT.find(c=>c.name===series)||{}).pub||"":""),cat:catOf(series)};
+    else if(pubIn&&S.books[key].pub!==pubIn)S.books[key].pub=pubIn;
     S.reads.push({id:uid("r"),book:key,kid,date,react:f.react,memo:f.memo.trim(),at:Date.now()});
   });
   cur=kid;persist([date.slice(0,4)]);$("recDlg").close();render();
@@ -924,7 +928,7 @@ let bookId=null;
 function openBook(id){if(!S.books[id])return;fillBook(id);if(!$("bookDlg").open)$("bookDlg").showModal();}
 function fillBook(id){
   const b=S.books[id];if(!b)return;bookId=id;
-  $("bookTitle").textContent=bookName(b);$("favTog").setAttribute("aria-pressed",String(!!b.fav));$("bkT").value=b.title;$("bkV").value=b.vol;$("bkS").value=b.series;
+  $("bookTitle").textContent=bookName(b);$("favTog").setAttribute("aria-pressed",String(!!b.fav));$("bkT").value=b.title;$("bkV").value=b.vol;$("bkS").value=b.series;$("bkP").value=pubOf(b);
   const L=S.reads.filter(r=>r.book===id).sort((x,y)=>y.date.localeCompare(x.date)||y.at-x.at);
   const kn=Object.fromEntries(S.kids.map(k=>[k.id,k.name]));
   $("bookReads").innerHTML=`<p class="hint" style="margin:0">모두 ${L.length}번 읽었어요${L.length>1?" (다독 "+(L.length-1)+"번)":""}</p>`+L.slice(0,30).map(r=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><span class="t">${esc(r.date.replace(/-/g,"."))} · ${esc(kn[r.kid]||"")}${r.react?" · "+esc(REACT.find(x=>x.k===r.react)?.l||""):""}${r.memo?" · "+esc(r.memo):""}</span><button type="button" class="edit" data-redit="${esc(r.id)}">수정</button></div>`).join("");
@@ -950,7 +954,7 @@ $("rdDel").onclick=async()=>{const r=S.reads.find(x=>x.id===rdId);if(!r)return;i
   toast(left?"기록 하나를 지웠어요":"마지막 기록이라 책도 책장에서 뺐어요");};
 $("bookCancel").onclick=()=>$("bookDlg").close();
 
-$("bookForm").addEventListener("submit",e=>{e.preventDefault();const b=S.books[bookId];if(!b)return;b.title=$("bkT").value.trim();b.vol=$("bkV").value.replace(/[^0-9]/g,"");b.series=$("bkS").value.trim();b.pub=b.series?(CAT.find(c=>c.name===b.series)||{}).pub||b.pub:"";b.cat=catOf(b.series);persist([]);$("bookDlg").close();render();toast("수정했어요");});
+$("bookForm").addEventListener("submit",e=>{e.preventDefault();const b=S.books[bookId];if(!b)return;b.title=$("bkT").value.trim();b.vol=$("bkV").value.replace(/[^0-9]/g,"");b.series=$("bkS").value.trim();b.pub=$("bkP").value.trim()||(b.series?(CAT.find(c=>c.name===b.series)||{}).pub||"":"");b.cat=catOf(b.series);persist([]);$("bookDlg").close();render();toast("수정했어요");});
 $("bookDel").onclick=async()=>{if(!(await ask("이 책을 지울까요?","이 책의 읽은 기록도 모두 지워져요.")))return;const ys=new Set();S.reads=S.reads.filter(r=>{if(r.book===bookId){ys.add(r.date.slice(0,4));S.del.push(r.id);return false;}return true;});delete S.books[bookId];S.del.push(bookId);persist([...ys]);$("bookDlg").close();render();};
 
 /* ---------- 아이 ---------- */
