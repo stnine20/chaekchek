@@ -97,7 +97,10 @@ button{cursor:pointer}
 <div class="wrap">
 
 <style>
-.top{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding-top:6px}
+.top{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding-top:6px}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;align-self:start}
+.topr span{font-size:.8rem;color:var(--soft);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topr .btn{min-height:34px;padding:4px 12px;font-size:.85rem}
 .bear{width:96px;height:104px}
 .top h1{font-size:38px;line-height:1.05}
 .top p{margin:4px 0 0;color:var(--soft)}
@@ -126,6 +129,7 @@ button{cursor:pointer}
     <h1>책첵</h1>
     <p>읽은 책을 체크하고 기록해요</p>
   </div>
+  <div class="topr"><span id="topUser"></span><button class="btn sm" id="topOut" hidden>로그아웃</button></div>
 </header>
 <div class="kids" id="kids"></div>
 <div data-v="home" class="goal" id="goal"></div>
@@ -1179,8 +1183,8 @@ const EMSG={bad_id:"아이디는 영문·숫자로 4자 이상 적어 주세요"
 const emsg=e=>EMSG[e&&e.code]||"잘 안 됐어요. 잠시 후 다시 해 주세요";
 const acc=(action,body)=>api(action,Object.assign({id:user,token:tok},body||{}),"auth0000000000000000");
 if(API&&!user)document.getElementById("auth").hidden=false;
-function setUser(j){user=j.id;tok=j.token;role=j.role;lsS(UKEY,user);lsS(TKEY,tok);lsS(RKEY,role);}
-function drawUser(){document.body.dataset.role=user?role:"";$("userName").textContent=user?user+(role==="admin"?" (관리자)":""):"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;$("pwOpen").hidden=!user;$("admOpen").hidden=!(user&&role==="admin");$("tabAdm").hidden=!(user&&role==="admin");}
+function setUser(j){lsS("chaekchek-name",j.name||"");user=j.id;tok=j.token;role=j.role;lsS(UKEY,user);lsS(TKEY,tok);lsS(RKEY,role);}
+function drawUser(){$("topUser").textContent=user?(lsG("chaekchek-name")||user)+" 님":"";$("topOut").hidden=!user;document.body.dataset.role=user?role:"";$("userName").textContent=user?user+(role==="admin"?" (관리자)":""):"로그인 안 함";$("loginOpen").hidden=!!user;$("logoutBtn").hidden=!user;$("pwOpen").hidden=!user;$("admOpen").hidden=!(user&&role==="admin");$("tabAdm").hidden=!(user&&role==="admin");}
 const AUV={in:"auIn",up:"auUp",fid:"auFid",fpw:"auFpw"};
 function showAuth(v){Object.entries(AUV).forEach(([k,id])=>{$(id).hidden=k!==v;});["inErr","upErr","fidErr","fpwErr"].forEach(i=>$(i).hidden=true);
   $("auSub").hidden=v!=="in";$("upHint").textContent=hasData(S)?"지금 이 기기에 있는 기록이 새 아이디에 그대로 담겨요.":"";$("auth").hidden=false;window.scrollTo(0,0);}
@@ -1216,9 +1220,10 @@ $("auFpw").addEventListener("submit",e=>{e.preventDefault();const err=m=>{$("fpw
   const id=$("fpwId").value.trim().toLowerCase(),email=$("fpwEmail").value.trim();if(!id||!okEmail(email)){err("아이디와 이메일을 적어 주세요");return;}
   $("fpwErr").hidden=true;busy($("fpwGo"),async()=>{try{await api("forgot",{id,email},AUTHK);showAuth("in");$("lgId").value=id;toast("임시 비밀번호를 메일로 보냈어요 (스팸함도 확인해 보세요)");}catch(x){err(emsg(x));}});});
 $("loginOpen").onclick=openLogin;
+$("topOut").onclick=()=>$("logoutBtn").click();
 $("logoutBtn").onclick=async()=>{if(!await ask("로그아웃할까요?","다시 로그인하면 기록이 그대로 나와요."))return;
   try{if(online)await api("save",{data:S});}catch(e){toast("저장이 안 돼서 로그아웃을 멈췄어요. 인터넷을 확인해 주세요");return;}
-  [UKEY,TKEY,RKEY,FKEY,KEY].forEach(k=>lsS(k,""));location.reload();};
+  [UKEY,TKEY,RKEY,FKEY,KEY,"chaekchek-name"].forEach(k=>lsS(k,""));location.reload();};
 function openPw(old,hint){$("pwOld").value=old||"";$("pwNew").value="";$("pwNew2").value="";$("pwErr").hidden=true;$("pwHint").textContent=hint||"";$("pwDlg").showModal();}
 $("pwOpen").onclick=()=>openPw("","");
 $("pwCancel").onclick=()=>$("pwDlg").close();
@@ -1248,7 +1253,7 @@ $("admList").addEventListener("click",async e=>{const t=e.target.closest("button
 });
 drawUser();if(location.hash==="#admin")showTab("admin");
 syncLoad().then(async()=>{if(!API)return;if(!user){openLogin();return;}
-  try{const j=await acc("me");if(j.role!==role){role=j.role;lsS(RKEY,role);drawUser();}}catch(x){if(x&&(x.code==="need_login"||x.code==="blocked")){[UKEY,TKEY,RKEY].forEach(k=>lsS(k,""));user="";tok="";role="";drawUser();toast(emsg(x));openLogin();}}});
+  try{const j=await acc("me");lsS("chaekchek-name",j.name||"");if(j.role!==role){role=j.role;lsS(RKEY,role);}drawUser();}catch(x){if(x&&(x.code==="need_login"||x.code==="blocked")){[UKEY,TKEY,RKEY].forEach(k=>lsS(k,""));user="";tok="";role="";drawUser();toast(emsg(x));openLogin();}}});
 }
 </script>
 <script>(function(){function f(){var d=new Date();var y=document.getElementById("kYear"),m=document.getElementById("kMonth");if(y)y.textContent=d.getFullYear()+"년";if(m)m.textContent=(d.getMonth()+1)+"월";}f();setInterval(f,3600000);})();</script>
