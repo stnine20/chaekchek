@@ -149,7 +149,7 @@ button{cursor:pointer}
 <section data-v="home" class="card">
   <div class="mhead"><button class="nav" id="mPrev" aria-label="지난달">‹</button><h2 id="mTitle"></h2><button class="nav" id="mNext" aria-label="다음달">›</button></div>
   <div class="cal" id="cal"></div>
-  <p class="hint">스티커 숫자는 그날 읽은 권수예요. 날짜를 누르면 그날 읽은 책이 나와요. 다시 읽은 책은 사진으로 다시 찍으면 재독으로 기록돼요.</p>
+  <p class="hint">스티커 숫자는 그날 읽은 권수예요. 날짜를 누르면 그날 읽은 책이 나와요. 다시 읽은 책은 사진으로 다시 찍으면 다독으로 기록돼요.</p>
   <div id="dayList"></div>
 </section>
 
@@ -645,7 +645,7 @@ function renderShelf(R,cnt){
   document.querySelectorAll("#shelfFil button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.sf===shelfF)));
   ids.sort((a,b)=>cnt[b]-cnt[a]||lastAt[b]-lastAt[a]);
   const shown=ids.slice(0,shelfN);
-  $("shelf").innerHTML=(shown.length?shown.map(id=>{const b=S.books[id];return `<div class="bkr"><button class="bk" data-book="${esc(id)}"><span class="sp" style="background:${colorOf(id)}">${esc(b.vol||"책")}</span><span><b>${esc(bookName(b))}</b><small>${esc([b.series&&b.title?b.series+(b.vol?" "+b.vol+"권":""):"",b.pub,cnt[id]>1?"재독 "+(cnt[id]-1)+"번":""].filter(Boolean).join(" · "))}</small></span><span class="cnt">${cnt[id]}번</span></button><button class="star" data-fav="${esc(id)}" aria-pressed="${!!b.fav}" aria-label="즐겨찾기">★</button></div>`;}).join(""):`<p class="empty">${q||shelfF!=="all"?(shelfF==="fav"&&!q?"별을 누르면 즐겨찾기에 모여요.":"찾는 책이 없어요."):"아직 책장이 비어 있어요."}</p>`)
+  $("shelf").innerHTML=(shown.length?shown.map(id=>{const b=S.books[id];return `<div class="bkr"><button class="bk" data-book="${esc(id)}"><span class="sp" style="background:${colorOf(id)}">${esc(b.vol||"책")}</span><span><b>${esc(bookName(b))}</b><small>${esc([b.series&&b.title?b.series+(b.vol?" "+b.vol+"권":""):"",b.pub,cnt[id]>1?"다독 "+(cnt[id]-1)+"번":""].filter(Boolean).join(" · "))}</small></span><span class="cnt">${cnt[id]}번</span></button><button class="star" data-fav="${esc(id)}" aria-pressed="${!!b.fav}" aria-label="즐겨찾기">★</button></div>`;}).join(""):`<p class="empty">${q||shelfF!=="all"?(shelfF==="fav"&&!q?"별을 누르면 즐겨찾기에 모여요.":"찾는 책이 없어요."):"아직 책장이 비어 있어요."}</p>`)
    +(ids.length>shelfN?`<button class="btn sm more" id="shelfMore">더 보기 (${shelfN}/${ids.length})</button>`:"");
 }
 const MD=d=>(+d.slice(5,7))+"월 "+(+d.slice(8))+"일";
@@ -676,8 +676,8 @@ function renderReport(R){
     fav?["즐겨찾기 책",`${fav}권 읽었어요`]:null,
     love?["엄청 좋아한 순간",`${love}번`]:null
   ].filter(Boolean);
-  $("report").innerHTML=`<div class="rp"><div><b style="color:var(--coral)">${MR.length}</b><span>읽은 횟수</span></div><div><b style="color:var(--sky)">${books.size}</b><span>읽은 책</span></div><div><b style="color:var(--mint)">${days.length}일</b><span>책 읽은 날</span></div><div><b style="color:var(--grape)">${neu}</b><span>새로 만난 책</span></div><div><b style="color:var(--pink)">${re}</b><span>재독</span></div><div><b style="color:var(--sun)">${(MR.length/days.length).toFixed(1)}</b><span>하루 평균</span></div></div><ul class="rl">${rows.map(([a,b])=>`<li><em>${a}</em><span>${b}</span></li>`).join("")}</ul>`;
-  reportText=`[${name} ${Y}년 ${M+1}월 독서 리포트]\n읽은 횟수 ${MR.length}번 · 읽은 책 ${books.size}권 · 책 읽은 날 ${days.length}일\n새로 만난 책 ${neu}권 · 재독 ${re}번 · 하루 평균 ${(MR.length/days.length).toFixed(1)}권 · ${best}일 연속\n`
+  $("report").innerHTML=`<div class="rp"><div><b style="color:var(--coral)">${MR.length}</b><span>읽은 횟수</span></div><div><b style="color:var(--sky)">${books.size}</b><span>읽은 책</span></div><div><b style="color:var(--mint)">${days.length}일</b><span>책 읽은 날</span></div><div><b style="color:var(--grape)">${neu}</b><span>새로 만난 책</span></div><div><b style="color:var(--pink)">${re}</b><span>다독</span></div><div><b style="color:var(--sun)">${(MR.length/days.length).toFixed(1)}</b><span>하루 평균</span></div></div><ul class="rl">${rows.map(([a,b])=>`<li><em>${a}</em><span>${b}</span></li>`).join("")}</ul>`;
+  reportText=`[${name} ${Y}년 ${M+1}월 독서 리포트]\n읽은 횟수 ${MR.length}번 · 읽은 책 ${books.size}권 · 책 읽은 날 ${days.length}일\n새로 만난 책 ${neu}권 · 다독 ${re}번 · 하루 평균 ${(MR.length/days.length).toFixed(1)}권 · ${best}일 연속\n`
     +(prev?`지난달보다 ${diff>=0?diff+"권 더":(-diff)+"권 덜"} 읽었어요\n`:"")
     +(tb&&S.books[tb[0]]?`가장 많이 읽은 책: ${bookName(S.books[tb[0]])} (${tb[1]}번)\n`:"")
     +((g=>g.t||g.n?`이달 목표: ${[g.t,g.n?g.n+"번 중 "+MR.length+"번"+(MR.length>=g.n?" 달성!":""):""].filter(Boolean).join(" · ")}\n`:"")(goalOf(cur,ym)))+(tc?`좋아한 분야: ${tc[0]}\n`:"")+(ts?`많이 읽은 전집: ${ts[0]}\n`:"");
@@ -712,7 +712,7 @@ function renderAna(R){
   if(!P.length){el.innerHTML=`<p class="empty">이 기간에는 아직 기록이 없어요.</p>`;return;}
   const F=firsts(R),books=new Set(P.map(r=>r.book)),re=P.filter(r=>F[r.book]!==r.id).length;
   const days=[...new Set(P.map(r=>r.date))].sort();let best=1,run=1;for(let i=1;i<days.length;i++){run=(new Date(days[i]+"T00:00:00")-new Date(days[i-1]+"T00:00:00"))/864e5===1?run+1:1;best=Math.max(best,run);}
-  const kpi=[[P.length,"읽은 횟수","var(--coral)"],[books.size,"읽은 책","var(--sky)"],[days.length+"일","책 읽은 날","var(--mint)"],[Math.round(re/P.length*100)+"%","재독 비율","var(--pink)"],[(P.length/days.length).toFixed(1),"읽은 날 평균","var(--sun)"],[best+"일","최장 연속","var(--grape)"]];
+  const kpi=[[P.length,"읽은 횟수","var(--coral)"],[books.size,"읽은 책","var(--sky)"],[days.length+"일","책 읽은 날","var(--mint)"],[Math.round(re/P.length*100)+"%","다독 비율","var(--pink)"],[(P.length/days.length).toFixed(1),"읽은 날 평균","var(--sun)"],[best+"일","최장 연속","var(--grape)"]];
   // heatmap: 최근 15주
   const per={};R.forEach(r=>{per[r.date]=(per[r.date]||0)+1;});
   const end=new Date(t+"T00:00:00"),start=new Date(end);start.setDate(start.getDate()-end.getDay()-7*14);
@@ -915,7 +915,7 @@ function fillBook(id){
   $("bookTitle").textContent=bookName(b);$("favTog").setAttribute("aria-pressed",String(!!b.fav));$("bkT").value=b.title;$("bkV").value=b.vol;$("bkS").value=b.series;
   const L=S.reads.filter(r=>r.book===id).sort((x,y)=>y.date.localeCompare(x.date)||y.at-x.at);
   const kn=Object.fromEntries(S.kids.map(k=>[k.id,k.name]));
-  $("bookReads").innerHTML=`<p class="hint" style="margin:0">모두 ${L.length}번 읽었어요${L.length>1?" (재독 "+(L.length-1)+"번)":""}</p>`+L.slice(0,30).map(r=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><span class="t">${esc(r.date.replace(/-/g,"."))} · ${esc(kn[r.kid]||"")}${r.react?" · "+esc(REACT.find(x=>x.k===r.react)?.l||""):""}${r.memo?" · "+esc(r.memo):""}</span><button type="button" class="edit" data-redit="${esc(r.id)}">수정</button></div>`).join("");
+  $("bookReads").innerHTML=`<p class="hint" style="margin:0">모두 ${L.length}번 읽었어요${L.length>1?" (다독 "+(L.length-1)+"번)":""}</p>`+L.slice(0,30).map(r=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><span class="t">${esc(r.date.replace(/-/g,"."))} · ${esc(kn[r.kid]||"")}${r.react?" · "+esc(REACT.find(x=>x.k===r.react)?.l||""):""}${r.memo?" · "+esc(r.memo):""}</span><button type="button" class="edit" data-redit="${esc(r.id)}">수정</button></div>`).join("");
 }
 $("bookReads").addEventListener("click",e=>{const d=e.target.closest("[data-redit]");if(d)openRead(d.dataset.redit);});
 let rdId=null,rdReact="";
