@@ -281,6 +281,8 @@ dialog::backdrop{background:rgba(40,25,10,.5)}
 .dl input,.dl select,.dl textarea{font-size:16px;color:var(--ink);background:var(--chip);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 .row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
 .row2>*{min-width:0}
+.row2.tv{grid-template-columns:minmax(0,1fr) 68px}
+.row2.tv label:last-child input{text-align:center;padding-left:4px;padding-right:4px}
 .row2.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 input[type=date]{min-width:0;width:100%;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block}
 .row2:has(input[type=date]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -387,7 +389,7 @@ details[open] summary::after{content:"접기 ▴"}
 
 <dialog id="bookDlg"><form class="dl" id="bookForm" method="dialog">
   <div class="fh"><h2 id="bookTitle" tabindex="-1" autofocus style="outline:none"></h2><button type="button" class="star" id="favTog" aria-pressed="false" aria-label="즐겨찾기">★</button></div>
-  <div class="row2"><label>책 제목<input id="bkT"></label><label>권 번호<input id="bkV" inputmode="numeric"></label></div>
+  <div class="row2 tv"><label>책 제목<input id="bkT"></label><label>권 번호<input id="bkV" inputmode="numeric"></label></div>
   <label>전집 이름<input id="bkS" list="seriesList"></label>
   <label>출판사<input id="bkP" placeholder="모르면 비워요"></label>
   <div id="bookReads"></div>
@@ -800,7 +802,7 @@ function drawFound(){
   $("recBody").innerHTML=found.map((f,i)=>`<div class="found${f.on?"":" off"}" data-i="${i}">
     ${found.length>1?`<div class="fh"><b>${i+1}번째 책</b><button type="button" class="tog" data-tog="${i}">${f.on?"이 책 빼기":"다시 넣기"}</button></div>`:""}
     ${f.prev?`<p class="again-note">전에 ${f.prev}번 읽은 책이에요. 저장하면 ${f.prev+1}번째로 기록돼요 <button type="button" class="tog" data-notold="${i}">다른 책이에요</button></p>`:""}
-    <div class="row2"><label>책 제목<input data-f="title" value="${esc(f.title)}" placeholder="예: 수박 수영장"></label><label>권 번호<input data-f="vol" value="${esc(f.vol)}" inputmode="numeric" placeholder="예: 3"></label></div>
+    <div class="row2 tv"><label>책 제목<input data-f="title" value="${esc(f.title)}" placeholder="예: 수박 수영장"></label><label>권 번호<input data-f="vol" value="${esc(f.vol)}" inputmode="numeric" placeholder="예: 3"></label></div>
     <div class="row2 half"><label>전집 이름<input data-f="series" list="seriesList" value="${esc(f.series)}" placeholder="없으면 비워요"></label><label>출판사<input data-f="pub" value="${esc(f.pub||"")}" placeholder="없으면 비워요"></label></div>
     ${f.cands.length?`<div class="cands">${f.cands.map(c=>`<button type="button" class="cand" data-cand="${esc(c.name)}" data-pub="${esc(c.pub)}" aria-pressed="${c.name===f.series}">${esc(c.pub)} · ${esc(c.name)}</button>`).join("")}</div>`:""}
     <p class="rlab">반응</p><div class="reacts">${REACT.map(r=>`<button type="button" class="rc" data-react="${r.k}" aria-pressed="${f.react===r.k}">${face(r)}${r.l}</button>`).join("")}</div>
